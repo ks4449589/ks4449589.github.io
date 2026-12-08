@@ -252,7 +252,7 @@
       <div id="ad-slot-top" class="bg-white rounded-xl border border-dashed border-slate-300 p-3 text-center">
         <span class="text-[10px] uppercase tracking-widest text-slate-400 block mb-1">Advertisement</span>
         <div id="ad-code-top" class="min-h-[60px] flex items-center justify-center text-xs text-slate-400 font-medium">
-          <span>📢 Ad Space (Settings से अपना AdSense / Adsterra कोड लगाएं)</span>
+          <span>📢 Ad Space (Settings से अपना AdSense / Adsterra / Monetag कोड लगाएं)</span>
         </div>
       </div>
 
@@ -658,17 +658,17 @@
         </div>
       </div>
 
-      <!-- AdSense / Adsterra Code Manager -->
+      <!-- AdSense / Adsterra / Monetag Code Manager -->
       <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-2.5">
         <label class="block text-xs font-extrabold text-emerald-950">💰 Earning Ad Code लगाएं (AdSense / Adsterra / Monetag)</label>
-        <p class="text-[11px] text-emerald-800">यहाँ अपना Ad HTML/Script कोड पेस्ट करें, वह तुरंत वेबसाइट पर दिखने लगेगा:</p>
+        <p class="text-[11px] text-emerald-800">यहाँ अपना Ad HTML/Script कोड पेस्ट करें, वह तुरंत रन होकर विज्ञापन दिखाने लगेगा:</p>
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Top Banner Ad Code:</label>
-          <textarea id="ad-input-top" rows="2" placeholder="यहाँ Top Banner Ad कोड पेस्ट करें..." class="w-full p-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Top Banner / In-Page Push Ad Code:</label>
+          <textarea id="ad-input-top" rows="2" placeholder="यहाँ पहला Ad कोड पेस्ट करें..." class="w-full p-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Article Middle Ad Code:</label>
-          <textarea id="ad-input-article" rows="2" placeholder="यहाँ Article के बीच वाला Ad कोड पेस्ट करें..." class="w-full p-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Article Middle / Vignette Ad Code:</label>
+          <textarea id="ad-input-article" rows="2" placeholder="यहाँ दूसरा Ad कोड पेस्ट करें..." class="w-full p-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
         </div>
         <button onclick="saveAdCodes()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 rounded-lg shadow">
           💾 Save & Activate Ads
@@ -1186,7 +1186,7 @@
       showToast('Admin PIN सफलतापूर्वक बदल दिया गया है!');
     }
 
-    // ==================== SOCIAL CHANNEL LINKS & ADS MANAGER ====================
+    // ==================== SOCIAL CHANNEL LINKS & REAL SCRIPT EXECUTOR FOR ADS ====================
     function openSettingsModal() {
       try {
         const savedAds = JSON.parse(localStorage.getItem(STORAGE_ADS_KEY) || '{}');
@@ -1243,6 +1243,45 @@
       }
     }
 
+    // Properly executes <script> tags (Monetag, Adsterra, AdSense)
+    function injectExecutableAdCode(containerId, rawHtmlCode, slotKey) {
+      const container = document.getElementById(containerId);
+      if (!container || !rawHtmlCode) return;
+
+      const signature = slotKey + ':' + rawHtmlCode;
+      if (container.dataset.executedSig === signature) return;
+      container.dataset.executedSig = signature;
+
+      container.innerHTML = '';
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = rawHtmlCode;
+
+      Array.from(tempDiv.childNodes).forEach(node => {
+        if (node.nodeName === 'SCRIPT') {
+          const newScript = document.createElement('script');
+          Array.from(node.attributes).forEach(attr => {
+            newScript.setAttribute(attr.name, attr.value);
+          });
+          if (node.textContent) {
+            newScript.textContent = node.textContent;
+          }
+          document.body.appendChild(newScript);
+        } else {
+          container.appendChild(node.cloneNode(true));
+        }
+      });
+
+      // If it was a background script (like In-Page Push / Vignette), show clean status indicator for Admin
+      if (container.innerHTML.trim() === '') {
+        container.innerHTML = isAdminLoggedIn()
+          ? '<span class="text-[11px] font-bold text-emerald-700">✅ Ad Script Active (In-Page / Vignette Running)</span>'
+          : '';
+        if (!isAdminLoggedIn()) {
+          container.parentElement.classList.add('hidden');
+        }
+      }
+    }
+
     function saveAdCodes() {
       const topCode = document.getElementById('ad-input-top').value.trim();
       const articleCode = document.getElementById('ad-input-article').value.trim();
@@ -1252,17 +1291,17 @@
         window.CloudSync.saveSiteConfigToCloud({ topAd: topCode, articleAd: articleCode });
       }
       closeModal('settings-modal');
-      showToast('Ad कोड सेव हो गया है!');
+      showToast('Ad कोड सेव होकर Run हो गया है!');
     }
 
     function loadSavedAds() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_ADS_KEY) || '{}');
         if (saved.top) {
-          document.getElementById('ad-code-top').innerHTML = saved.top;
+          injectExecutableAdCode('ad-code-top', saved.top, 'top');
         }
         if (saved.article) {
-          document.getElementById('ad-code-article').innerHTML = saved.article;
+          injectExecutableAdCode('ad-code-article', saved.article, 'article');
         }
       } catch (e) {}
     }
