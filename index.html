@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="mqq4N3o6zjIRDyFk3xdXLQvgQ2cXwkti9lrcHhQh-jk" />
-  <meta name="description" content="सरकारी सेतु (Sarkari Setu) - बिहार व भारत की सभी सरकारी योजनाओं, ऑनलाइन फॉर्म, एडमिट कार्ड, रिजल्ट और छात्रवृत्ति की सबसे तेज़ हिंदी अपडेट वेबसाइट।" />
-  <meta name="keywords" content="Sarkari Setu, सरकारी सेतु, Sarkari Yojana, Bihar Update, Online Form, Admit Card, Result" />
+  <meta name="author" content="Karan Singh Rajput" />
+  <meta name="description" content="सरकारी सेतु (Sarkari Setu) - Founder: Karan Singh Rajput। बिहार व भारत की सभी सरकारी योजनाओं, ऑनलाइन फॉर्म, एडमिट कार्ड, रिजल्ट और छात्रवृत्ति की सबसे तेज़ हिंदी अपडेट वेबसाइट।" />
+  <meta name="keywords" content="Sarkari Setu, सरकारी सेतु, Karan Singh Rajput, Sarkari Yojana, Bihar Update, Online Form, Admit Card, Result" />
   <title>सरकारी सेतु (Sarkari Setu) - Sarkari Yojana, Bihar Update, Online Form & Jobs</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -169,7 +170,7 @@
               <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">LIVE</span>
             </div>
             <p class="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">
-              SarkariSetu.in • योजना, जॉब्स, ऑनलाइन फॉर्म एवं साइबर अपडेट
+              Sarkari Setu • योजना, जॉब्स, ऑनलाइन फॉर्म एवं साइबर अपडेट
             </p>
           </div>
         </div>
@@ -365,11 +366,11 @@
             <div class="mt-4 pb-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-full bg-blue-800 text-white font-extrabold flex items-center justify-center text-sm">
-                  SS
+                  KR
                 </div>
                 <div>
-                  <div class="text-xs sm:text-sm font-bold text-slate-800">Admin • सरकारी सेतु टीम</div>
-                  <div class="text-[11px] text-slate-500">Verified Information Desk</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800">Karan Singh Rajput • Founder, सरकारी सेतु</div>
+                  <div class="text-[11px] text-slate-500">Verified Information Desk • Bihar, India</div>
                 </div>
               </div>
               <button onclick="shareCurrentArticle()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-xs transition">
@@ -453,7 +454,7 @@
           सरकारी <span class="text-red-500">सेतु</span> (Sarkari Setu)
         </div>
         <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-          सरकारी सेतु एक स्वतंत्र सूचना एवं शिक्षा ब्लॉग पोर्टल है, जहाँ सरकारी योजनाओं, ऑनलाइन फॉर्म, स्कॉलरशिप, एडमिट कार्ड और डिजिटल सेवाओं की सरल हिंदी में सटीक जानकारी दी जाती है।
+          सरकारी सेतु एक स्वतंत्र सूचना एवं शिक्षा ब्लॉग पोर्टल है, जिसे <strong class="text-slate-200">Karan Singh Rajput (Bihar, India)</strong> द्वारा संचालित किया जाता है। यहाँ सरकारी योजनाओं, ऑनलाइन फॉर्म और शिक्षा अपडेट की सरल हिंदी में सटीक जानकारी दी जाती है।
         </p>
       </div>
       <div>
@@ -484,7 +485,7 @@
       </div>
     </div>
     <div class="border-t border-slate-900 py-3 px-4 text-center text-xs text-slate-500">
-      © 2026 सरकारी सेतु (Sarkari Setu) • All Rights Reserved • Cloud Powered Live Edition
+      © 2026 सरकारी सेतु (Sarkari Setu) • Founded & Managed by Karan Singh Rajput • All Rights Reserved
     </div>
   </footer>
 
@@ -632,7 +633,7 @@
         <button onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <!-- WhatsApp & Telegram Channel Link Setup (Synced to Cloud for All Viewers) -->
+      <!-- WhatsApp & Telegram Channel Link Setup -->
       <div class="bg-blue-50/80 p-4 rounded-xl border border-blue-200 space-y-2.5">
         <label class="block text-xs font-extrabold text-blue-950">📲 WhatsApp व Telegram Channel लिंक लगाएं</label>
         <p class="text-[11px] text-blue-800">अपना चैनल या ग्रुप लिंक यहाँ पेस्ट करें—यहाँ सेव करते ही सभी Viewers के लिए बटन काम करने लगेगा:</p>
@@ -826,7 +827,6 @@
             }
           );
 
-          // Listen to Cloud Site Config (WhatsApp, Telegram & Ads)
           const cfgRef = doc(db, ...CONFIG_DOC_PATH);
           onSnapshot(cfgRef, (docSnap) => {
             if (docSnap.exists() && typeof window.applyCloudSiteConfig === 'function') {
@@ -876,7 +876,7 @@
         <text x="44" y="185" font-family="Arial, sans-serif" font-size="34" font-weight="bold" fill="#ffffff">${safeTitle}</text>
         <text x="44" y="235" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#93c5fd">Official Notification, Eligibility &amp; Online Apply Link</text>
         <rect x="44" y="360" width="712" height="48" rx="12" fill="rgba(15,23,42,0.6)"/>
-        <text x="66" y="391" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#fbbf24">SARKARI SETU (SarkariSetu.in) • Live Portal</text>
+        <text x="66" y="391" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#fbbf24">SARKARI SETU • By Karan Singh Rajput</text>
       </svg>`;
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
@@ -1161,7 +1161,7 @@
         checkAdminSession();
         renderAllViews();
         if (activeArticleId) openArticle(activeArticleId, false);
-        showToast('स्वागत है Admin! अब आप आर्टिकल जोड़ और एडिट कर सकते हैं।');
+        showToast('स्वागत है Karan Singh Rajput! Admin Panel खुल गया है।');
       } else {
         document.getElementById('login-error-msg').classList.remove('hidden');
       }
@@ -1243,7 +1243,6 @@
       }
     }
 
-    // Properly executes <script> tags (Monetag, Adsterra, AdSense)
     function injectExecutableAdCode(containerId, rawHtmlCode, slotKey) {
       const container = document.getElementById(containerId);
       if (!container || !rawHtmlCode) return;
@@ -1271,7 +1270,6 @@
         }
       });
 
-      // If it was a background script (like In-Page Push / Vignette), show clean status indicator for Admin
       if (container.innerHTML.trim() === '') {
         container.innerHTML = isAdminLoggedIn()
           ? '<span class="text-[11px] font-bold text-emerald-700">✅ Ad Script Active (In-Page / Vignette Running)</span>'
@@ -1929,7 +1927,7 @@
       showToast('आर्टिकल Cloud व वेबसाइट से डिलीट कर दिया गया है।');
     }
 
-    // ==================== LEGAL PAGES ====================
+    // ==================== LEGAL PAGES (WITH FOUNDER PROFILE) ====================
     function openLegalPage(type) {
       const titleEl = document.getElementById('legal-modal-title');
       const bodyEl = document.getElementById('legal-modal-body');
@@ -1940,14 +1938,21 @@
           html: `
             <p><strong>सरकारी सेतु (Sarkari Setu)</strong> आम नागरिकों, छात्रों और ऑनलाइन सेवा केंद्रों के लिए बनाया गया एक भरोसेमंद और तेज़ हिंदी न्यूज़ व आर्टिकल पोर्टल है।</p>
             <p>हमारा उद्देश्य केंद्र एवं राज्य सरकार (विशेष रूप से बिहार) की सभी नई सरकारी योजनाओं, ऑनलाइन फॉर्म, स्कॉलरशिप, एडमिट कार्ड, रिजल्ट और डिजिटल दस्तावेज़ (जैसे जाति, आय, निवास, पैन कार्ड, आयुष्मान कार्ड) से जुड़ी जानकारी को सरल और सटीक हिंदी भाषा में आप तक पहुँचाना है।</p>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-3 space-y-1.5">
+              <div class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">👤 वेबसाइट संस्थापक एवं संपादक (Founder & Editor)</div>
+              <p class="text-sm font-bold text-slate-900">Karan Singh Rajput (करण सिंह राजपूत)</p>
+              <p class="text-xs text-slate-700">निवासी: बिहार, भारत (Bihar, India)</p>
+              <p class="text-xs text-slate-700 leading-relaxed">इस पोर्टल की स्थापना <strong>Karan Singh Rajput</strong> द्वारा की गई है, ताकि बिहार और देश के ग्रामीण व शहरी क्षेत्रों के छात्रों और नागरिकों को बिना किसी भ्रम के सही सरकारी योजनाओं और ऑनलाइन आवेदन प्रक्रिया की सीधी जानकारी मिल सके।</p>
+            </div>
           `
         },
         contact: {
           title: 'Contact Us — हमसे संपर्क करें',
           html: `
-            <p>यदि आपको किसी आर्टिकल में दी गई जानकारी से जुड़ा कोई प्रश्न पूछना है या सुझाव देना है, तो आप हमसे संपर्क कर सकते हैं:</p>
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs sm:text-sm">
-              <p><strong>📧 Email Support:</strong> contact@sarkarisetu.in</p>
+            <p>यदि आपको किसी आर्टिकल में दी गई जानकारी से जुड़ा कोई प्रश्न पूछना है, सुझाव देना है या विज्ञापन (Advertisement) से जुड़ी बात करनी है, तो आप सीधे वेबसाइट के संस्थापक से संपर्क कर सकते हैं:</p>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs sm:text-sm">
+              <p><strong>👤 Founder & Admin:</strong> Karan Singh Rajput</p>
+              <p><strong>📧 Official Email:</strong> ks4449589@gmail.com</p>
               <p><strong>📍 Location:</strong> Bihar, India</p>
               <p><strong>⏱️ Response Time:</strong> 24 से 48 घंटे के भीतर</p>
             </div>
@@ -1956,14 +1961,14 @@
         privacy: {
           title: 'Privacy Policy — गोपनीयता नीति',
           html: `
-            <p><strong>सरकारी सेतु</strong> पर अपने पाठकों की गोपनीयता (Privacy) हमारे लिए सर्वोपरि है। हम किसी भी विज़िटर से बिना अनुमति व्यक्तिगत डेटा एकत्र नहीं करते हैं।</p>
-            <p>यह वेबसाइट भविष्य में Google AdSense या अन्य विज्ञापन नेटवर्क के कुकीज़ (Cookies) का उपयोग कर सकती है ताकि आपको आपकी रुचि के अनुसार विज्ञापन दिखाए जा सकें। आप अपने ब्राउज़र की सेटिंग से कभी भी कुकीज़ बंद कर सकते हैं।</p>
+            <p><strong>सरकारी सेतु</strong> (संचालक: <strong>Karan Singh Rajput</strong>) पर अपने पाठकों की गोपनीयता (Privacy) हमारे लिए सर्वोपरि है। हम किसी भी विज़िटर से बिना अनुमति व्यक्तिगत डेटा एकत्र नहीं करते हैं।</p>
+            <p>यह वेबसाइट विज्ञापन नेटवर्क (जैसे Google AdSense, Monetag, Adsterra) के कुकीज़ (Cookies) का उपयोग कर सकती है ताकि आपको आपकी रुचि के अनुसार विज्ञापन दिखाए जा सकें। आप अपने ब्राउज़र की सेटिंग से कभी भी कुकीज़ बंद कर सकते हैं।</p>
           `
         },
         disclaimer: {
           title: 'Disclaimer — अस्वीकरण',
           html: `
-            <p><strong>सरकारी सेतु (Sarkari Setu)</strong> कोई आधिकारिक सरकारी वेबसाइट नहीं है। यह एक निजी सूचना एवं शिक्षा ब्लॉग पोर्टल है।</p>
+            <p><strong>सरकारी सेतु (Sarkari Setu)</strong> कोई आधिकारिक सरकारी वेबसाइट नहीं है। यह <strong>Karan Singh Rajput</strong> द्वारा संचालित एक निजी सूचना एवं शिक्षा ब्लॉग पोर्टल है।</p>
             <p>यहाँ दी गई सभी जानकारियाँ आधिकारिक वेबसाइटों, समाचार पत्रों और सरकारी अधिसूचनाओं के आधार पर तैयार की जाती हैं। किसी भी योजना या फॉर्म में आवेदन करने से पहले संबंधित विभाग की आधिकारिक वेबसाइट पर जाकर नोटिफिकेशन की पुष्टि अवश्य करें।</p>
           `
         }
