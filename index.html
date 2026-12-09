@@ -70,6 +70,94 @@
       line-height: 1.7;
     }
 
+    /* MS Word Style Marker Highlight & Colored Text */
+    .text-highlight {
+      background-color: #fef08a;
+      color: #0f172a;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+      font-weight: 700;
+    }
+    .text-red-bold {
+      color: #dc2626;
+      font-weight: 800;
+    }
+
+    /* MS Word Style 2-Column Table (Highlighted Top Header + Plain Details Below) */
+    .sarkari-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.95rem;
+      border: 1.5px solid #1e3a8a;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    .sarkari-table th {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      font-weight: 800;
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #1e40af;
+    }
+    .sarkari-table td {
+      background-color: #ffffff;
+      color: #1e293b;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    .sarkari-table tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    /* Custom Word & Highlight Boxes inside Articles */
+    .word-box {
+      display: inline-block;
+      background-color: #f8fafc;
+      border: 1.5px solid #334155;
+      color: #0f172a;
+      font-weight: 800;
+      padding: 0.1rem 0.55rem;
+      border-radius: 0.375rem;
+      margin: 0 0.15rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .box-blue {
+      background-color: #eff6ff;
+      border: 1.5px solid #2563eb;
+      border-left-width: 5px;
+      color: #1e3a8a;
+      padding: 0.9rem 1.1rem;
+      border-radius: 0.65rem;
+      margin: 1rem 0;
+      font-weight: 600;
+      line-height: 1.7;
+    }
+    .box-yellow {
+      background-color: #fefce8;
+      border: 1.5px solid #d97706;
+      border-left-width: 5px;
+      color: #78350f;
+      padding: 0.9rem 1.1rem;
+      border-radius: 0.65rem;
+      margin: 1rem 0;
+      font-weight: 600;
+      line-height: 1.7;
+    }
+    .box-green {
+      background-color: #ecfdf5;
+      border: 1.5px solid #059669;
+      border-left-width: 5px;
+      color: #064e3b;
+      padding: 0.9rem 1.1rem;
+      border-radius: 0.65rem;
+      margin: 1rem 0;
+      font-weight: 600;
+      line-height: 1.7;
+    }
+
     /* Internal Article Link Styling inside posts */
     .internal-article-link {
       display: inline-flex;
@@ -114,55 +202,55 @@
       <div class="flex items-center gap-2">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950">
           ADMIN MODE
-        </span>
-        <span class="text-xs sm:text-sm text-slate-300 hidden sm:inline">सिर्फ आप ही Articles जोड़, बदल या हटा सकते हैं</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openEditorModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg shadow transition flex items-center gap-1">
-          <span>+ नया Article लिखें</span>
-        </button>
-        <button onclick="openSettingsModal()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
-          ⚙️ Settings / Links / Ads
-        </button>
-        <button onclick="logoutAdmin()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
-          Logout
-        </button>
-      </div>
-    </div>
-  </div>
+        <!-- A4 Size Writing Sheet + MS Word Style Toolbar -->
+        <div class="border-2 border-slate-300 rounded-xl overflow-hidden bg-slate-100">
+          <!-- MS Word Style Ribbon Toolbar -->
+          <div class="bg-slate-900 text-white px-3 py-2.5 space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-amber-300 mr-1">📝 MS Word Tools:</span>
+              <button type="button" onclick="wrapWithTag('highlight')" class="bg-yellow-300 text-slate-950 hover:bg-yellow-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी भी लाइन या शब्द को पीले रंग से हाईलाइट करें">
+                🖍️ Highlight
+              </button>
+              <button type="button" onclick="wrapWithTag('red-bold')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="लाल रंग में ज़रूरी शब्द लिखें">
+                🔴 Red Text
+              </button>
+              <button type="button" onclick="wrapWithTag('strong')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold px-2.5 py-1 rounded">
+                B Bold
+              </button>
+              <button type="button" onclick="wrapWithTag('h2')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+                H2 Heading
+              </button>
+              <button type="button" onclick="wrapWithTag('ul')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+                • Bullet List
+              </button>
+            </div>
 
-  <!-- Top Utility Bar -->
-  <div class="bg-blue-950 text-blue-100 text-xs py-1.5 px-3 border-b border-blue-900">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <span id="live-date" class="font-medium text-blue-200"></span>
-        <span class="hidden md:inline text-blue-400">|</span>
-        <span class="hidden md:inline text-amber-300 font-semibold">बिहार व भारत की सबसे तेज़ सरकारी योजना एवं ऑनलाइन अपडेट वेबसाइट</span>
-      </div>
-      <div class="flex items-center gap-3">
-        <span id="cloud-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
-          ⏳ Syncing...
-        </span>
-        <button onclick="navigateHome()" class="hover:text-white transition">Home</button>
-        <span class="text-blue-700">•</span>
-        <button onclick="openLegalPage('about')" class="hover:text-white transition">About</button>
-        <span class="text-blue-700">•</span>
-        <button id="top-admin-btn" onclick="handleAdminTrigger()" class="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
-          🔒 Admin Login
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Brand Header -->
-  <header class="bg-white shadow-sm border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-3">
-      <div onclick="navigateHome()" class="cursor-pointer flex items-center gap-3 select-none w-full md:w-auto justify-between md:justify-start">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-950 flex items-center justify-center text-white font-extrabold text-xl sm:text-2xl shadow-md border-2 border-amber-400">
-            स
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-700/80">
+              <span class="text-[11px] font-extrabold text-sky-300 mr-1">📦 Box & 2-Column Table:</span>
+              <button type="button" onclick="wrapWithTag('table-2col')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="2 कॉलम वाली टेबल बनाएं (ऊपर Highlighted हेडिंग + नीचे सादा विवरण)">
+                📊 2-Column Table
+              </button>
+              <button type="button" onclick="wrapWithTag('table-row')" class="bg-indigo-900 hover:bg-indigo-800 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="टेबल में एक और नई लाइन (Row) जोड़ें">
+                + Table Row
+              </button>
+              <button type="button" onclick="wrapWithTag('word-box')" class="bg-white text-slate-900 hover:bg-slate-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी एक शब्द को छोटे बॉक्स में बंद करें">
+                🔲 Word Box
+              </button>
+              <button type="button" onclick="wrapWithTag('box-blue')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="नीला Highlight Box बनाएं">
+                🟦 Blue Box
+              </button>
+              <button type="button" onclick="wrapWithTag('box-yellow')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="पीला Highlight Box बनाएं">
+                🟨 Yellow Box
+              </button>
+              <button type="button" onclick="wrapWithTag('box-green')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="हरा Highlight Box बनाएं">
+                🟩 Green Box
+              </button>
+            </div>
           </div>
-          <div>
+
+          <!-- Internal Link Bar -->
+          <div class="bg-blue-50 border-b border-blue-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-700">💡 आसान तरीका: लाइन सिलेक्ट करके <strong>🖍️ Highlight</strong> दबाएं, या 2 कॉलम में लिखने के लिए <strong>📊 2-Column Table</strong> दबाएं!</span>
             <div class="flex items-center gap-1.5">
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-900 leading-none">
                 सरकारी <span class="text-red-600">सेतु</span>
@@ -531,17 +619,26 @@
     </div>
   </div>
 
-  <!-- 2. ARTICLE EDITOR MODAL (Create / Edit + Internal Link Inserter) -->
-  <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs overflow-y-auto p-2 sm:p-5">
-    <div class="bg-white rounded-2xl max-w-4xl w-full mx-auto my-4 shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-        <h3 id="editor-modal-title" class="text-base sm:text-lg font-extrabold">
-          ✍️ नया आर्टिकल लिखें (Publish New Article)
-        </h3>
-        <button onclick="closeModal('editor-modal')" class="text-slate-300 hover:text-white font-bold text-xl">✕</button>
+  <!-- 2. FULL-SCREEN A4 ARTICLE EDITOR MODAL (With Box & Formatting Toolbar + Live Preview) -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-xs overflow-y-auto p-1 sm:p-4">
+    <div class="bg-white rounded-xl sm:rounded-2xl max-w-6xl w-full min-h-[95vh] mx-auto shadow-2xl border border-slate-300 overflow-hidden flex flex-col">
+      <!-- Top Header -->
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-2">
+          <h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">
+            ✍️ A4 Article Editor Sheet
+          </h3>
+          <span class="hidden sm:inline-block text-[11px] bg-blue-800 text-blue-100 px-2.5 py-0.5 rounded-full font-semibold">Full A4 Workspace</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleEditorPreview()" id="preview-toggle-btn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">
+            👁️ Live Preview
+          </button>
+          <button onclick="closeModal('editor-modal')" class="text-slate-300 hover:text-white font-bold text-xl px-2">✕</button>
+        </div>
       </div>
 
-      <form id="article-form" onsubmit="saveArticle(event)" class="p-4 sm:p-6 space-y-5">
+      <form id="article-form" onsubmit="saveArticle(event)" class="p-3 sm:p-6 space-y-4 flex-1">
         <input type="hidden" id="edit-article-id" />
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -563,7 +660,7 @@
         </div>
 
         <!-- Thumbnail Image URL or Upload -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">थंबनेल फोटो URL (Optional - खाली छोड़ने पर ऑटो बैनर बनेगा)</label>
             <input type="text" id="art-image" placeholder="https://example.com/banner.jpg" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
@@ -580,19 +677,65 @@
           <textarea id="art-summary" rows="2" required placeholder="इस योजना या अपडेट के बारे में 2 लाइन का मुख्य सार लिखें..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
         </div>
 
-        <!-- Rich Article Body + Smart Internal Article Link Inserter -->
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <label class="text-xs font-bold text-slate-700">पूरा आर्टिकल विस्तार से लिखें (Full Content) *</label>
-            <div class="flex flex-wrap items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-xl">
-              <span class="text-[11px] font-extrabold text-blue-900">🔗 बीच में दूसरा Article जोड़ें:</span>
-              <select id="internal-link-selector" class="text-xs bg-white border border-blue-300 rounded-lg px-2 py-1 max-w-[180px] sm:max-w-[230px] font-medium"></select>
+        <!-- A4 Size Writing Sheet + 1-Click Box & Formatting Toolbar -->
+        <div class="border-2 border-slate-300 rounded-xl overflow-hidden bg-slate-100">
+          <!-- Formatting & Box Toolbar -->
+          <div class="bg-slate-800 text-white px-3 py-2 flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-amber-300 mr-1">🛠️ Box & Format Tools:</span>
+            <button type="button" onclick="wrapWithTag('word-box')" class="bg-white text-slate-900 hover:bg-slate-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी भी शब्द को बॉक्स में बंद करें">
+              🔲 Word Box
+            </button>
+            <button type="button" onclick="wrapWithTag('box-blue')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="नीला सूचना बॉक्स बनाएं">
+              🟦 Blue Box
+            </button>
+            <button type="button" onclick="wrapWithTag('box-yellow')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="पीला हाईलाइट बॉक्स बनाएं">
+              🟨 Yellow Box
+            </button>
+            <button type="button" onclick="wrapWithTag('box-green')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="हरा बॉक्स बनाएं">
+              🟩 Green Box
+            </button>
+            <span class="text-slate-500">|</span>
+            <button type="button" onclick="wrapWithTag('h2')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+              H2 Heading
+            </button>
+            <button type="button" onclick="wrapWithTag('strong')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+              B Bold
+            </button>
+            <button type="button" onclick="wrapWithTag('ul')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+              • Bullet List
+            </button>
+          </div>
+
+          <!-- Internal Link Bar -->
+          <div class="bg-blue-50 border-b border-blue-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-700">💡 टिप: किसी भी शब्द या लाइन को सिलेक्ट करके ऊपर <strong>Word Box</strong> या <strong>Blue/Yellow Box</strong> दबाएं!</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-blue-900">🔗 दूसरा Article जोड़ें:</span>
+              <select id="internal-link-selector" class="text-xs bg-white border border-blue-300 rounded-lg px-2 py-1 max-w-[170px] sm:max-w-[230px] font-medium"></select>
               <button type="button" onclick="insertSelectedArticleLink()" class="bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
                 + Link लगाएं
               </button>
             </div>
           </div>
-          <textarea id="art-content" rows="8" required placeholder="यहाँ अपना पूरा लेख लिखें। ऊपर दिए गए 'बीच में दूसरा Article जोड़ें' बटन से आप किसी भी पोस्ट का सीधा क्लिकेबल लिंक लगा सकते हैं..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm leading-relaxed focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+
+          <!-- Large A4 Writing Sheet Textarea -->
+          <div id="editor-write-pane" class="p-2 sm:p-5 bg-slate-200/70">
+            <textarea
+              id="art-content"
+              rows="22"
+              required
+              placeholder="यहाँ अपना पूरा लेख लिखें (A4 Sheet Workspace)...&#10;&#10;किसी भी शब्द को बॉक्स में लिखने के लिए उस शब्द को सिलेक्ट करें और ऊपर '🔲 Word Box' बटन दबाएं।"
+              class="w-full max-w-4xl mx-auto block min-h-[520px] p-4 sm:p-8 rounded-lg border border-slate-300 bg-white shadow-md text-sm sm:text-base font-mono leading-relaxed text-slate-900 focus:ring-2 focus:ring-blue-600 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- Live Preview Pane (Hidden until toggled) -->
+          <div id="editor-preview-pane" class="hidden p-4 sm:p-8 bg-white min-h-[520px] max-w-4xl mx-auto">
+            <div class="text-xs font-extrabold uppercase text-emerald-700 mb-3 pb-2 border-b border-slate-200">
+              👁️ Live Preview — पाठकों को आपका आर्टिकल ऐसा दिखेगा:
+            </div>
+            <div id="editor-preview-content" class="article-content"></div>
+          </div>
         </div>
 
         <!-- Important Links Builder -->
@@ -606,7 +749,7 @@
           <div id="editor-links-container" class="space-y-2"></div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
           <label class="inline-flex items-center gap-2 cursor-pointer">
             <input type="checkbox" id="art-featured" class="w-4 h-4 rounded text-blue-700" />
             <span class="text-xs font-bold text-slate-700">होमपेज पर Top Featured में दिखाएं</span>
@@ -904,7 +1047,7 @@
             <li>आय प्रमाण पत्र हेतु पारिवारिक आय का विवरण</li>
           </ul>
           <h2>ऑनलाइन आवेदन कैसे करें?</h2>
-          <p>सबसे पहले नीचे दिए गए <strong>Online Apply Direct Link</strong> पर क्लिक करें। सामान्य प्रशासन विभाग चुनें और अपना प्रमाण पत्र (आवासीय / जाति / आय) चुनकर फॉर्म भरें। सबमिट करने के 10 कार्यदिवसों के भीतर आपका सर्टिफिकेट ईमेल और पोर्टल पर डाउनलोड के लिए उपलब्ध हो जाएगा।</p>
+          <p>सबसे पहले नीचे दिए गए <span class="word-box">Online Apply Direct Link</span> पर क्लिक करें। सामान्य प्रशासन विभाग चुनें और अपना प्रमाण पत्र (आवासीय / जाति / आय) चुनकर फॉर्म भरें। सबमिट करने के 10 कार्यदिवसों के भीतर आपका सर्टिफिकेट ईमेल और पोर्टल पर डाउनलोड के लिए उपलब्ध हो जाएगा।</p>
         `,
         links: [
           { label: 'RTPS Online Apply Direct Link', text: 'Click Here', url: 'https://serviceonline.bihar.gov.in/' },
@@ -1719,7 +1862,7 @@
 
     function formatArticleContent(raw) {
       if (!raw) return '';
-      if (!raw.includes('<p>') && !raw.includes('<h2>') && !raw.includes('<ul>')) {
+      if (!raw.includes('<p>') && !raw.includes('<h2>') && !raw.includes('<ul>') && !raw.includes('<div')) {
         return raw
           .split('\n')
           .filter(line => line.trim() !== '')
@@ -1740,12 +1883,19 @@
       showToast('आर्टिकल का लिंक कॉपी हो गया है! अब कहीं भी शेयर करें।');
     }
 
-    // ==================== ADMIN ARTICLE EDITOR ====================
+    // ==================== A4 ARTICLE EDITOR & BOX FORMATTING TOOLS ====================
+    let isPreviewActive = false;
+
     function openEditorModal(articleId = null) {
       if (!isAdminLoggedIn()) {
         handleAdminTrigger();
         return;
       }
+
+      isPreviewActive = false;
+      document.getElementById('editor-write-pane').classList.remove('hidden');
+      document.getElementById('editor-preview-pane').classList.add('hidden');
+      document.getElementById('preview-toggle-btn').textContent = '👁️ Live Preview';
 
       const form = document.getElementById('article-form');
       form.reset();
@@ -1762,7 +1912,7 @@
       if (articleId) {
         const art = articles.find(a => a.id === articleId);
         if (!art) return;
-        document.getElementById('editor-modal-title').textContent = '✏️ आर्टिकल एडिट करें (Edit Article)';
+        document.getElementById('editor-modal-title').textContent = '✏️ A4 Article Editor (Edit Mode)';
         document.getElementById('art-title').value = art.title;
         document.getElementById('art-category').value = art.category;
         document.getElementById('art-image').value = art.image.startsWith('data:image/svg') ? '' : art.image;
@@ -1776,11 +1926,83 @@
           addLinkRowInput();
         }
       } else {
-        document.getElementById('editor-modal-title').textContent = '✍️ नया आर्टिकल लिखें (Publish New Article)';
+        document.getElementById('editor-modal-title').textContent = '✍️ A4 Article Editor Sheet (New Post)';
         addLinkRowInput('Online Apply Link', 'Click Here', 'https://');
       }
 
       openModal('editor-modal');
+    }
+
+    function wrapWithTag(type) {
+      const textarea = document.getElementById('art-content');
+      if (isPreviewActive) toggleEditorPreview();
+
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const fullText = textarea.value;
+      const selected = fullText.substring(start, end);
+
+      let replacement = '';
+      if (type === 'highlight') {
+        const word = selected || 'यहाँ हाईलाइट की गई ज़रूरी लाइन लिखें';
+        replacement = `<mark class="text-highlight">${word}</mark>`;
+      } else if (type === 'red-bold') {
+        const word = selected || 'ज़रूरी सूचना';
+        replacement = `<span class="text-red-bold">${word}</span>`;
+      } else if (type === 'table-2col') {
+        replacement = `\n<table class="sarkari-table">\n  <thead>\n    <tr>\n      <th>पहला कॉलम (Highlighted Heading)</th>\n      <th>दूसरा कॉलम (Highlighted Heading)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>यहाँ पहले कॉलम की जानकारी लिखें</td>\n      <td>यहाँ उससे जुड़ी पूरी डिटेल्स लिखें</td>\n    </tr>\n    <tr>\n      <td>दूसरी लाइन का विषय</td>\n      <td>दूसरी लाइन का विवरण</td>\n    </tr>\n  </tbody>\n</table>\n`;
+      } else if (type === 'table-row') {
+        replacement = `\n    <tr>\n      <td>यहाँ विषय लिखें</td>\n      <td>यहाँ विवरण लिखें</td>\n    </tr>`;
+      } else if (type === 'word-box') {
+        const word = selected || 'महत्वपूर्ण शब्द';
+        replacement = `<span class="word-box">${word}</span>`;
+      } else if (type === 'box-blue') {
+        const text = selected || 'यहाँ महत्वपूर्ण सूचना या विवरण लिखें...';
+        replacement = `\n<div class="box-blue">\n  ${text}\n</div>\n`;
+      } else if (type === 'box-yellow') {
+        const text = selected || 'नोट: आवेदन करने से पहले सभी दस्तावेज तैयार रखें...';
+        replacement = `\n<div class="box-yellow">\n  ${text}\n</div>\n`;
+      } else if (type === 'box-green') {
+        const text = selected || 'पात्रता एवं लाभ से जुड़ी मुख्य जानकारी...';
+        replacement = `\n<div class="box-green">\n  ${text}\n</div>\n`;
+      } else if (type === 'h2') {
+        const heading = selected || 'यहाँ मुख्य शीर्षक लिखें';
+        replacement = `\n<h2>${heading}</h2>\n`;
+      } else if (type === 'strong') {
+        const boldText = selected || 'मोटा अक्षर';
+        replacement = `<strong>${boldText}</strong>`;
+      } else if (type === 'ul') {
+        if (selected) {
+          const items = selected.split('\n').filter(l => l.trim()).map(l => `  <li>${l.trim()}</li>`).join('\n');
+          replacement = `\n<ul>\n${items}\n</ul>\n`;
+        } else {
+          replacement = `\n<ul>\n  <li>पहला बिंदु लिखें</li>\n  <li>दूसरा बिंदु लिखें</li>\n</ul>\n`;
+        }
+      }
+
+      textarea.value = fullText.substring(0, start) + replacement + fullText.substring(end);
+      textarea.focus();
+      textarea.setSelectionRange(start + replacement.length, start + replacement.length);
+      showToast('बॉक्स / फॉर्मेट जोड़ दिया गया है!');
+    }
+
+    function toggleEditorPreview() {
+      const writePane = document.getElementById('editor-write-pane');
+      const previewPane = document.getElementById('editor-preview-pane');
+      const btn = document.getElementById('preview-toggle-btn');
+
+      isPreviewActive = !isPreviewActive;
+      if (isPreviewActive) {
+        const raw = document.getElementById('art-content').value;
+        document.getElementById('editor-preview-content').innerHTML = formatArticleContent(raw);
+        writePane.classList.add('hidden');
+        previewPane.classList.remove('hidden');
+        btn.textContent = '✏️ वापस लिखें (Edit)';
+      } else {
+        previewPane.classList.add('hidden');
+        writePane.classList.remove('hidden');
+        btn.textContent = '👁️ Live Preview';
+      }
     }
 
     function insertSelectedArticleLink() {
@@ -1792,6 +2014,7 @@
         return;
       }
 
+      if (isPreviewActive) toggleEditorPreview();
       const textarea = document.getElementById('art-content');
       const linkSnippet = `\n<p>👉 इसे भी पढ़ें: <a class="internal-article-link" data-article-id="${targetArt.id}">${escapeHTML(targetArt.title)}</a></p>\n`;
 
