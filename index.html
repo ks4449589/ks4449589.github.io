@@ -202,55 +202,53 @@
       <div class="flex items-center gap-2">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-slate-950">
           ADMIN MODE
-        <!-- A4 Size Writing Sheet + MS Word Style Toolbar -->
-        <div class="border-2 border-slate-300 rounded-xl overflow-hidden bg-slate-100">
-          <!-- MS Word Style Ribbon Toolbar -->
-          <div class="bg-slate-900 text-white px-3 py-2.5 space-y-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-extrabold text-amber-300 mr-1">📝 MS Word Tools:</span>
-              <button type="button" onclick="wrapWithTag('highlight')" class="bg-yellow-300 text-slate-950 hover:bg-yellow-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी भी लाइन या शब्द को पीले रंग से हाईलाइट करें">
-                🖍️ Highlight
-              </button>
-              <button type="button" onclick="wrapWithTag('red-bold')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="लाल रंग में ज़रूरी शब्द लिखें">
-                🔴 Red Text
-              </button>
-              <button type="button" onclick="wrapWithTag('strong')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold px-2.5 py-1 rounded">
-                B Bold
-              </button>
-              <button type="button" onclick="wrapWithTag('h2')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
-                H2 Heading
-              </button>
-              <button type="button" onclick="wrapWithTag('ul')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
-                • Bullet List
-              </button>
-            </div>
+        </span>
+        <span class="text-xs sm:text-sm text-slate-300 hidden sm:inline">सिर्फ आप ही Articles जोड़, बदल या हटा सकते हैं</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openEditorModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow transition">
+          <span>+ नया Article लिखें</span>
+        </button>
+        <button onclick="openSettingsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border border-slate-700 transition">
+          ⚙️ Settings / Links / Ads
+        </button>
+        <button onclick="logoutAdmin()" class="bg-rose-600/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </div>
 
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-700/80">
-              <span class="text-[11px] font-extrabold text-sky-300 mr-1">📦 Box & 2-Column Table:</span>
-              <button type="button" onclick="wrapWithTag('table-2col')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="2 कॉलम वाली टेबल बनाएं (ऊपर Highlighted हेडिंग + नीचे सादा विवरण)">
-                📊 2-Column Table
-              </button>
-              <button type="button" onclick="wrapWithTag('table-row')" class="bg-indigo-900 hover:bg-indigo-800 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="टेबल में एक और नई लाइन (Row) जोड़ें">
-                + Table Row
-              </button>
-              <button type="button" onclick="wrapWithTag('word-box')" class="bg-white text-slate-900 hover:bg-slate-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी एक शब्द को छोटे बॉक्स में बंद करें">
-                🔲 Word Box
-              </button>
-              <button type="button" onclick="wrapWithTag('box-blue')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="नीला Highlight Box बनाएं">
-                🟦 Blue Box
-              </button>
-              <button type="button" onclick="wrapWithTag('box-yellow')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="पीला Highlight Box बनाएं">
-                🟨 Yellow Box
-              </button>
-              <button type="button" onclick="wrapWithTag('box-green')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="हरा Highlight Box बनाएं">
-                🟩 Green Box
-              </button>
-            </div>
+  <!-- Top Utility Bar -->
+  <div class="bg-blue-950 text-blue-100 text-xs py-1.5 px-3 border-b border-blue-900">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span id="live-date" class="font-medium"></span>
+        <span class="hidden md:inline text-blue-300">|</span>
+        <span class="hidden md:inline text-amber-300 font-semibold">बिहार व भारत की सबसे तेज़ सरकारी योजना एवं ऑनलाइन अपडेट वेबसाइट</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="cloud-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          🟡 Connecting...
+        </span>
+        <button onclick="navigateHome()" class="hover:text-white transition">Home</button>
+        <button onclick="openLegalPage('about')" class="hover:text-white transition">About</button>
+        <button onclick="handleAdminTrigger()" id="top-admin-btn" class="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
+          🔒 Admin Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brand Header -->
+  <header class="bg-white shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center justify-between">
+        <div onclick="navigateHome()" class="cursor-pointer flex items-center gap-3 select-none">
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 flex items-center justify-center text-white font-extrabold text-xl sm:text-2xl shadow-md border-b-4 border-red-600">
+            स
           </div>
-
-          <!-- Internal Link Bar -->
-          <div class="bg-blue-50 border-b border-blue-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-700">💡 आसान तरीका: लाइन सिलेक्ट करके <strong>🖍️ Highlight</strong> दबाएं, या 2 कॉलम में लिखने के लिए <strong>📊 2-Column Table</strong> दबाएं!</span>
+          <div>
             <div class="flex items-center gap-1.5">
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-900 leading-none">
                 सरकारी <span class="text-red-600">सेतु</span>
@@ -619,7 +617,7 @@
     </div>
   </div>
 
-  <!-- 2. FULL-SCREEN A4 ARTICLE EDITOR MODAL (With Box & Formatting Toolbar + Live Preview) -->
+  <!-- 2. FULL-SCREEN A4 ARTICLE EDITOR MODAL (MS Word Style Toolbar + 2-Column Table + Highlight + Live Preview) -->
   <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-xs overflow-y-auto p-1 sm:p-4">
     <div class="bg-white rounded-xl sm:rounded-2xl max-w-6xl w-full min-h-[95vh] mx-auto shadow-2xl border border-slate-300 overflow-hidden flex flex-col">
       <!-- Top Header -->
@@ -628,7 +626,7 @@
           <h3 id="editor-modal-title" class="text-sm sm:text-lg font-extrabold">
             ✍️ A4 Article Editor Sheet
           </h3>
-          <span class="hidden sm:inline-block text-[11px] bg-blue-800 text-blue-100 px-2.5 py-0.5 rounded-full font-semibold">Full A4 Workspace</span>
+          <span class="hidden sm:inline-block text-[11px] bg-blue-800 text-blue-100 px-2.5 py-0.5 rounded-full font-semibold">MS Word Style Workspace</span>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="toggleEditorPreview()" id="preview-toggle-btn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow">
@@ -677,38 +675,55 @@
           <textarea id="art-summary" rows="2" required placeholder="इस योजना या अपडेट के बारे में 2 लाइन का मुख्य सार लिखें..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
         </div>
 
-        <!-- A4 Size Writing Sheet + 1-Click Box & Formatting Toolbar -->
+        <!-- A4 Size Writing Sheet + MS Word Style Toolbar -->
         <div class="border-2 border-slate-300 rounded-xl overflow-hidden bg-slate-100">
-          <!-- Formatting & Box Toolbar -->
-          <div class="bg-slate-800 text-white px-3 py-2 flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-bold text-amber-300 mr-1">🛠️ Box & Format Tools:</span>
-            <button type="button" onclick="wrapWithTag('word-box')" class="bg-white text-slate-900 hover:bg-slate-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी भी शब्द को बॉक्स में बंद करें">
-              🔲 Word Box
-            </button>
-            <button type="button" onclick="wrapWithTag('box-blue')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="नीला सूचना बॉक्स बनाएं">
-              🟦 Blue Box
-            </button>
-            <button type="button" onclick="wrapWithTag('box-yellow')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="पीला हाईलाइट बॉक्स बनाएं">
-              🟨 Yellow Box
-            </button>
-            <button type="button" onclick="wrapWithTag('box-green')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="हरा बॉक्स बनाएं">
-              🟩 Green Box
-            </button>
-            <span class="text-slate-500">|</span>
-            <button type="button" onclick="wrapWithTag('h2')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
-              H2 Heading
-            </button>
-            <button type="button" onclick="wrapWithTag('strong')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
-              B Bold
-            </button>
-            <button type="button" onclick="wrapWithTag('ul')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
-              • Bullet List
-            </button>
+          <!-- MS Word Style Ribbon Toolbar -->
+          <div class="bg-slate-900 text-white px-3 py-2.5 space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-amber-300 mr-1">📝 MS Word Tools:</span>
+              <button type="button" onclick="wrapWithTag('highlight')" class="bg-yellow-300 text-slate-950 hover:bg-yellow-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी भी लाइन या शब्द को पीले रंग से हाईलाइट करें">
+                🖍️ Highlight
+              </button>
+              <button type="button" onclick="wrapWithTag('red-bold')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="लाल रंग में ज़रूरी शब्द लिखें">
+                🔴 Red Text
+              </button>
+              <button type="button" onclick="wrapWithTag('strong')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold px-2.5 py-1 rounded">
+                B Bold
+              </button>
+              <button type="button" onclick="wrapWithTag('h2')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+                H2 Heading
+              </button>
+              <button type="button" onclick="wrapWithTag('ul')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+                • Bullet List
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-700/80">
+              <span class="text-[11px] font-extrabold text-sky-300 mr-1">📦 Box & 2-Column Table:</span>
+              <button type="button" onclick="wrapWithTag('table-2col')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="2 कॉलम वाली टेबल बनाएं (ऊपर Highlighted हेडिंग + नीचे सादा विवरण)">
+                📊 2-Column Table
+              </button>
+              <button type="button" onclick="wrapWithTag('table-row')" class="bg-indigo-900 hover:bg-indigo-800 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="टेबल में एक और नई लाइन (Row) जोड़ें">
+                + Table Row
+              </button>
+              <button type="button" onclick="wrapWithTag('word-box')" class="bg-white text-slate-900 hover:bg-slate-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी एक शब्द को छोटे बॉक्स में बंद करें">
+                🔲 Word Box
+              </button>
+              <button type="button" onclick="wrapWithTag('box-blue')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="नीला Highlight Box बनाएं">
+                🟦 Blue Box
+              </button>
+              <button type="button" onclick="wrapWithTag('box-yellow')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="पीला Highlight Box बनाएं">
+                🟨 Yellow Box
+              </button>
+              <button type="button" onclick="wrapWithTag('box-green')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="हरा Highlight Box बनाएं">
+                🟩 Green Box
+              </button>
+            </div>
           </div>
 
           <!-- Internal Link Bar -->
           <div class="bg-blue-50 border-b border-blue-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-700">💡 टिप: किसी भी शब्द या लाइन को सिलेक्ट करके ऊपर <strong>Word Box</strong> या <strong>Blue/Yellow Box</strong> दबाएं!</span>
+            <span class="text-[11px] font-bold text-slate-700">💡 आसान तरीका: लाइन सिलेक्ट करके <strong>🖍️ Highlight</strong> दबाएं, या 2 कॉलम में लिखने के लिए <strong>📊 2-Column Table</strong> दबाएं!</span>
             <div class="flex items-center gap-1.5">
               <span class="text-[11px] font-extrabold text-blue-900">🔗 दूसरा Article जोड़ें:</span>
               <select id="internal-link-selector" class="text-xs bg-white border border-blue-300 rounded-lg px-2 py-1 max-w-[170px] sm:max-w-[230px] font-medium"></select>
@@ -724,7 +739,7 @@
               id="art-content"
               rows="22"
               required
-              placeholder="यहाँ अपना पूरा लेख लिखें (A4 Sheet Workspace)...&#10;&#10;किसी भी शब्द को बॉक्स में लिखने के लिए उस शब्द को सिलेक्ट करें और ऊपर '🔲 Word Box' बटन दबाएं।"
+              placeholder="यहाँ अपना पूरा लेख लिखें (A4 Sheet Workspace)...&#10;&#10;• किसी भी लाइन को हाईलाइट करने के लिए उसे सिलेक्ट करें और ऊपर '🖍️ Highlight' दबाएं।&#10;• 2 कॉलम में जानकारी लिखने के लिए '📊 2-Column Table' बटन दबाएं।"
               class="w-full max-w-4xl mx-auto block min-h-[520px] p-4 sm:p-8 rounded-lg border border-slate-300 bg-white shadow-md text-sm sm:text-base font-mono leading-relaxed text-slate-900 focus:ring-2 focus:ring-blue-600 focus:outline-none"
             ></textarea>
           </div>
@@ -1258,7 +1273,8 @@
     function updateLiveDate() {
       const now = new Date();
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      document.getElementById('live-date').textContent = '📅 ' + now.toLocaleDateString('hi-IN', options);
+      const el = document.getElementById('live-date');
+      if (el) el.textContent = '📅 ' + now.toLocaleDateString('hi-IN', options);
     }
 
     // ==================== ADMIN AUTHENTICATION ====================
@@ -1862,7 +1878,7 @@
 
     function formatArticleContent(raw) {
       if (!raw) return '';
-      if (!raw.includes('<p>') && !raw.includes('<h2>') && !raw.includes('<ul>') && !raw.includes('<div')) {
+      if (!raw.includes('<p>') && !raw.includes('<h2>') && !raw.includes('<ul>') && !raw.includes('<div') && !raw.includes('<table')) {
         return raw
           .split('\n')
           .filter(line => line.trim() !== '')
@@ -1883,7 +1899,7 @@
       showToast('आर्टिकल का लिंक कॉपी हो गया है! अब कहीं भी शेयर करें।');
     }
 
-    // ==================== A4 ARTICLE EDITOR & BOX FORMATTING TOOLS ====================
+    // ==================== A4 ARTICLE EDITOR & MS WORD FORMATTING TOOLS ====================
     let isPreviewActive = false;
 
     function openEditorModal(articleId = null) {
@@ -1983,7 +1999,7 @@
       textarea.value = fullText.substring(0, start) + replacement + fullText.substring(end);
       textarea.focus();
       textarea.setSelectionRange(start + replacement.length, start + replacement.length);
-      showToast('बॉक्स / फॉर्मेट जोड़ दिया गया है!');
+      showToast('फॉर्मेट / बॉक्स जोड़ दिया गया है!');
     }
 
     function toggleEditorPreview() {
