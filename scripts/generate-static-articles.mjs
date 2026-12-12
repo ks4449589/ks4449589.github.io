@@ -53,24 +53,24 @@ function safeUrl(value) {
 function cleanArticleHtml(html, idToPath) {
   let value = String(html || '');
   // Article content is Owner-authored, but exported HTML is still treated as untrusted.
-  value = value.replace(/<!--[\\s\\S]*?-->/g, '');
-  value = value.replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|svg|math|template|base|meta|link|audio|video|source|portal)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, '');
-  value = value.replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|svg|math|template|base|meta|link|audio|video|source|portal)\\b[^>]*\\/?>/gi, '');
-  value = value.replace(/\\s+on[a-z]+\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, '');
-  value = value.replace(/\\s+(srcdoc|style)\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, '');
+  value = value.replace(/<!--[\s\S]*?-->/g, '');
+  value = value.replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|svg|math|template|base|meta|link|audio|video|source|portal)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  value = value.replace(/<(script|style|iframe|object|embed|form|input|button|textarea|select|svg|math|template|base|meta|link|audio|video|source|portal)\b[^>]*\/?>/gi, '');
+  value = value.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  value = value.replace(/\s+(srcdoc|style)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
   // Remove dangerous URL schemes in quoted or unquoted URL-bearing attributes.
-  value = value.replace(/\\s+(href|src|xlink:href|action|formaction)\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))/gi,
+  value = value.replace(/\s+(href|src|xlink:href|action|formaction)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi,
     (match, attr, whole, doubleValue, singleValue, bareValue) => {
       const raw = doubleValue ?? singleValue ?? bareValue ?? '';
-      const normalized = raw.replace(/[\\u0000-\\u0020]+/g, '').toLowerCase();
+      const normalized = raw.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
       if (/^(javascript|vbscript|data):/.test(normalized)) return '';
       return ' ' + attr + '="' + escapeHtml(raw) + '"';
     });
-  value = value.replace(/<(a)\\b([^>]*?)data-article-id=(["'])([^"']+)\\3([^>]*)>/gi, (match, tag, before, quote, targetId, after) => {
+  value = value.replace(/<(a)\b([^>]*?)data-article-id=(["'])([^"']+)\3([^>]*)>/gi, (match, tag, before, quote, targetId, after) => {
     const target = idToPath.get(targetId);
     if (!target) return '<span>';
-    return '<a' + before.replace(/\\s+href\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, '') +
-      ' href="' + escapeHtml(target) + '"' + after.replace(/\\s+href\\s*=\\s*("[^"]*"|'[^']*'|[^\\s>]+)/gi, '') + '>';
+    return '<a' + before.replace(/\s+href\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '') +
+      ' href="' + escapeHtml(target) + '"' + after.replace(/\s+href\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '') + '>';
   });
   return value;
 }
