@@ -240,6 +240,9 @@
         <button onclick="openEditorModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow transition">
           <span>+ नया Article लिखें</span>
         </button>
+        <button onclick="exportArticlesForSEO()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border border-blue-500 transition" title="नए articles के static SEO pages बनाने के लिए JSON export करें">
+          SEO Export
+        </button>
         <button onclick="openSettingsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border border-slate-700 transition">
           ⚙️ Settings / Links / Ads
         </button>
@@ -1304,6 +1307,52 @@
         localStorage.setItem(STORAGE_ARTICLES_KEY, JSON.stringify(articles));
       } catch (e) {
         showToast('स्टोरेज फुल हो गया है! कृपया छोटी इमेज उपयोग करें।', true);
+      }
+    }
+
+    // Export the current cloud-synced article list for the static SEO page generator.
+    // The export contains public article content only; never include Firebase credentials.
+    function exportArticlesForSEO() {
+      if (!isAdminLoggedIn()) {
+        showToast('SEO Export के लिए Owner login ज़रूरी है।', true);
+        return;
+      }
+      try {
+        const exportData = {
+          schemaVersion: 1,
+          siteName: 'Sarkari Setu',
+          siteUrl: 'https://ks4449589.github.io/',
+          exportedAt: new Date().toISOString(),
+          articles: articles.map((article) => ({
+            id: String(article.id || ''),
+            title: String(article.title || ''),
+            category: String(article.category || ''),
+            date: String(article.date || ''),
+            readTime: String(article.readTime || '3 Min Read'),
+            summary: String(article.summary || ''),
+            content: String(article.content || ''),
+            links: Array.isArray(article.links) ? article.links.map((link) => ({
+              label: String(link.label || ''),
+              text: String(link.text || 'Open'),
+              url: String(link.url || '')
+            })) : [],
+            image: typeof article.image === 'string' && /^https:\/\//i.test(article.image)
+              ? article.image : ''
+          })).filter((article) => article.id && article.title && article.content)
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'sarkari-setu-articles-export.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast(exportData.articles.length + ' articles का SEO export डाउनलोड हो गया।');
+      } catch (error) {
+        console.error('SEO export failed:', error);
+        showToast('SEO export नहीं बन पाया। दोबारा कोशिश करें।', true);
       }
     }
 
