@@ -1943,8 +1943,8 @@
         description,
         articleSection: article.category || 'सरकारी अपडेट',
         inLanguage: 'hi-IN',
-        datePublished: article.date ? new Date(article.date).toISOString() : undefined,
-        dateModified: article.updatedAt ? new Date(article.updatedAt).toISOString() : undefined,
+        datePublished: safeArticleDate(article.date),
+        dateModified: safeArticleDate(article.updatedAt),
         author: { '@type': 'Organization', name: 'Sarkari Setu' },
         publisher: { '@type': 'Organization', name: 'Sarkari Setu', url: 'https://ks4449589.github.io/' },
         mainEntityOfPage: articleUrl,
@@ -2018,13 +2018,12 @@
               </div>
             `;
           }
+          const safeUrl = safeExternalURL(lk.url);
           return `
             <div class="grid grid-cols-12 items-center px-4 py-3 text-xs sm:text-sm">
               <div class="col-span-7 sm:col-span-8 font-bold text-slate-800">${escapeHTML(lk.label)}</div>
               <div class="col-span-5 sm:col-span-4 text-right">
-                <a href="${escapeHTML(lk.url || '#')}" target="_blank" rel="noopener noreferrer" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg shadow-xs transition">
-                  ${escapeHTML(lk.text || 'Click Here')}
-                </a>
+                ${safeUrl ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg shadow-xs transition">${escapeHTML(lk.text || 'Click Here')}</a>` : '<span class="text-slate-500">लिंक उपलब्ध नहीं</span>'}
               </div>
             </div>
           `;
@@ -2078,18 +2077,94 @@
       }
     }
 
-    function formatArticleContent(raw) {
-      if (!raw) return '';
-      if (!raw.includes('<p>') && !raw.includes('<h2>') && !raw.includes('<ul>') && !raw.includes('<div') && !raw.includes('<table')) {
-        return raw
-          .split('\n')
-          .filter(line => line.trim() !== '')
-          .map(line => `<p>${line}</p>`)
-          .join('');
-      }
-      return raw;
+    // Render article HTML through a strict DOM allowlist before it reaches innerHTML.
+    function sanitizeArticleHTML(raw) {
+      const parser = new DOMParser();
+      const parsed = parser.parseFromString(String(raw || ''), 'text/html');
+      const allowedTags = new Set(['P','H2','H3','H4','UL','OL','LI','STRONG','B','EM','I','U','SPAN','DIV','TABLE','THEAD','TBODY','TR','TH','TD','A','BR','BLOCKQUOTE','IMG','HR']);
+      const blockedTags = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','SVG','MATH','TEMPLATE','BASE','META','LINK','AUDIO','VIDEO','SOURCE','PORTAL']);
+      const allowedClasses = new Set(['text-highlight','text-red-bold','sarkari-table','word-box','box-blue','box-yellow','box-green','internal-article-link']);
+      const cleanNode = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
+        if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+        const tag = node.tagName.toUpperCase();
+        if (blockedTags.has(tag)) return document.createDocumentFragment();
+        const children = document.createDocumentFragment();
+        Array.from(node.childNodes).forEach(child => children.appendChild(cleanNode(child)));
+        if (!allowedTags.has(tag)) return children;
+        const clean = document.createElement(tag.toLowerCase());
+        if (node.hasAttribute('class')) {
+          const classes = node.getAttribute('class').split(/\s+/).filter(name => allowedClasses.has(name));
+          if (classes.length) clean.className = classes.join(' ');
+        }
+        if (tag === 'A') {
+          const href = (node.getAttribute('href') || '').trim();
+          const internal = /^#article\/[A-Za-z0-9_-]{1,120}$/.test(href);
+          let safeHref = '';
+          if (internal || /^#[A-Za-z][A-Za-z0-9_-]{0,80}$/.test(href)) safeHref = href;
+          else {
+            try {
+              const url = new URL(href, window.location.origin);
+              if (url.protocol === 'https:' || url.protocol === 'http:') safeHref = url.href;
+            } catch (_) {}
+          }
+          if (safeHref) clean.setAttribute('href', safeHref);
+          if (internal && clean.classList.contains('internal-article-link')) clean.setAttribute('data-article-id', href.slice('#article/'.length));
+          if (safeHref.startsWith('http')) {
+            clean.setAttribute('target', '_blank');
+            clean.setAttribute('rel', 'noopener noreferrer');
+          }
+          const title = node.getAttribute('title');
+          if (title) clean.setAttribute('title', title.slice(0, 200));
+        } else if (tag === 'IMG') {
+          const src = (node.getAttribute('src') || '').trim();
+          try {
+            const url = new URL(src, window.location.origin);
+            if (url.protocol === 'https:') clean.setAttribute('src', url.href);
+          } catch (_) {}
+          ['alt','title'].forEach(name => {
+            const value = node.getAttribute(name);
+            if (value) clean.setAttribute(name, value.slice(0, 300));
+          });
+          clean.setAttribute('loading', 'lazy');
+          clean.setAttribute('referrerpolicy', 'no-referrer');
+        } else if (tag === 'TH' || tag === 'TD') {
+          ['colspan','rowspan'].forEach(name => {
+            const value = node.getAttribute(name);
+            if (value && /^\d{1,2}$/.test(value) && Number(value) >= 1) clean.setAttribute(name, value);
+          });
+        }
+        clean.appendChild(children);
+        return clean;
+      };
+      const output = document.createElement('div');
+      Array.from(parsed.body.childNodes).forEach(node => output.appendChild(cleanNode(node)));
+      return output.innerHTML;
     }
 
+    function formatArticleContent(raw) {
+      if (!raw) return '';
+      let content = String(raw);
+      if (!content.includes('<p') && !content.includes('<h2') && !content.includes('<ul') && !content.includes('<div') && !content.includes('<table')) {
+        content = content.split('\n').filter(line => line.trim() !== '').map(line => '<p>' + line + '</p>').join('');
+      }
+      return sanitizeArticleHTML(content);
+    }
+
+    function safeExternalURL(value) {
+      try {
+        const url = new URL(String(value || '').trim());
+        return url.protocol === 'https:' ? url.href : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function safeArticleDate(value) {
+      if (!value) return undefined;
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+    }
     function shareCurrentArticle() {
       const shareUrl = window.location.href;
       const tempInput = document.createElement('input');
