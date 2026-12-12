@@ -84,12 +84,15 @@ function pageHtml(article, canonical, idToPath) {
   }).filter(Boolean).join('\n');
   const imageMeta = image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : '';
   const imageTag = image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + title + '" loading="lazy">' : '';
+  const parsedPublishedDate = new Date(String(article.date || ''));
+  const publishedDate = Number.isNaN(parsedPublishedDate.getTime())
+    ? undefined : parsedPublishedDate.toISOString().slice(0, 10);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: String(article.title || ''),
     description: String(article.summary || ''),
-    datePublished: new Date().toISOString().slice(0, 10),
+    ...(publishedDate ? { datePublished: publishedDate } : {}),
     inLanguage: 'hi-IN',
     mainEntityOfPage: canonical,
     author: { '@type': 'Organization', name: 'Sarkari Setu' },
