@@ -120,6 +120,10 @@ jobs:
           grep -q "Ad Settings सेव करने के लिए Owner login" index.html
           grep -q "const saved = await window.CloudSync.saveSiteConfigToCloud" index.html
           grep -q "if (!saved)" index.html
+          grep -q "isArticlesReady: function()" index.html
+          grep -q "window.CloudSync.isArticlesReady()" index.html
+          grep -q "Articles Cloud Sync का Live होना ज़रूरी है" index.html
+          grep -q "फिलहाल सुरक्षा जाँच पूरी होने तक कोई Ad Script वेबसाइट पर रन नहीं होगी" index.html
 
       - name: Check all inline JavaScript syntax
         run: |
