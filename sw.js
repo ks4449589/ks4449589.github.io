@@ -1,6 +1,9 @@
-self.options = {
-    "domain": "3nbf4.com",
-    "zoneId": 12449143
-}
-self.lary = ""
-importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+// Sarkari Setu service worker
+// The previous third-party advertising worker has been removed.
+// This minimal worker keeps the registration harmless while the browser updates.
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});

@@ -3,10 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="google-site-verification" content="mqq4N3o6zjIRDyFk3xdXLQvgQ2cXwkti9lrcHhQh-jk" />
   <meta name="author" content="Karan Singh Rajput" />
   <meta name="description" content="सरकारी सेतु (Sarkari Setu) - Founder: Karan Singh Rajput। बिहार व भारत की सभी सरकारी योजनाओं, ऑनलाइन फॉर्म, एडमिट कार्ड, रिजल्ट और छात्रवृत्ति की सबसे तेज़ हिंदी अपडेट वेबसाइट।" />
   <meta name="keywords" content="Sarkari Setu, सरकारी सेतु, Karan Singh Rajput, Sarkari Yojana, Bihar Update, Online Form, Admit Card, Result" />
+  <link rel="canonical" href="https://ks4449589.github.io/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="सरकारी सेतु" />
+  <meta property="og:title" content="सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म" />
+  <meta property="og:description" content="बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट, छात्रवृत्ति और ऑनलाइन सेवाओं की हिंदी जानकारी।" />
+  <meta property="og:url" content="https://ks4449589.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "सरकारी सेतु",
+    "alternateName": "Sarkari Setu",
+    "url": "https://ks4449589.github.io/",
+    "inLanguage": "hi-IN",
+    "description": "बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट और ऑनलाइन सेवाओं की हिंदी जानकारी।"
+  }
+  </script>
   <title>सरकारी सेतु (Sarkari Setu) - Sarkari Yojana, Bihar Update, Online Form & Jobs</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -187,6 +207,17 @@
       scrollbar-width: none;
     }
   </style>
+  <script>
+    // Remove any previously installed service worker on this origin.
+    // The former worker loaded a third-party advertising script.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.getRegistrations()
+          .then(registrations => Promise.all(registrations.map(reg => reg.unregister())))
+          .catch(() => {});
+      });
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -208,6 +239,9 @@
       <div class="flex items-center gap-2">
         <button onclick="openEditorModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow transition">
           <span>+ नया Article लिखें</span>
+        </button>
+        <button onclick="exportArticlesForSEO()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border border-blue-500 transition" title="नए articles के static SEO pages बनाने के लिए JSON export करें">
+          SEO Export
         </button>
         <button onclick="openSettingsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg border border-slate-700 transition">
           ⚙️ Settings / Links / Ads
@@ -587,23 +621,17 @@
         <button onclick="closeModal('login-modal')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
       <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-        इस वेबसाइट पर आर्टिकल जोड़ने और एडिट करने का अधिकार केवल वेबसाइट के मालिक (Admin) के पास है। कृपया अपना Admin PIN दर्ज करें।
+        Owner account से सुरक्षित लॉगिन करें। केवल Firebase में अधिकृत Owner UID वाला खाता ही Admin Panel खोल सकता है।
       </p>
       <form onsubmit="submitAdminLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Admin PIN दर्ज करें</label>
-          <input
-            type="password"
-            id="admin-pin-input"
-            maxlength="12"
-            placeholder="••••"
-            required
-            class="w-full px-4 py-3 text-center text-xl tracking-widest font-extrabold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600"
-          />
-          <p id="login-error-msg" class="hidden text-xs text-red-600 font-bold mt-1.5">❌ गलत PIN! कृपया सही Admin PIN डालें।</p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Owner Email</label>
+          <input type="email" id="owner-email-input" autocomplete="username" required value="sarkarisetu97@gmail.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600" />
         </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900">
-          💡 <strong>Default PIN:</strong> <code class="font-bold bg-white px-1.5 py-0.5 rounded border border-amber-300">1234</code> (लॉगिन के बाद Settings से नया PIN रख सकते हैं)
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Password</label>
+          <input type="password" id="owner-password-input" autocomplete="current-password" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <p id="login-error-msg" class="hidden text-xs text-red-600 font-bold mt-1.5">लॉगिन असफल रहा।</p>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('login-modal')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">
@@ -808,19 +836,12 @@
         </button>
       </div>
 
-      <!-- Change PIN -->
-      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-        <label class="block text-xs font-extrabold text-slate-800">🔐 Admin Login PIN बदलें</label>
-        <div class="flex gap-2">
-          <input type="password" id="new-pin-input" placeholder="नया PIN डालें (कम से कम 4 अंक)" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-          <button onclick="updateAdminPin()" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg">Save PIN</button>
-        </div>
-      </div>
+      <!-- Owner account security is managed by Firebase Authentication. -->
 
       <!-- AdSense / Adsterra / Monetag Code Manager -->
       <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-2.5">
         <label class="block text-xs font-extrabold text-emerald-950">💰 Earning Ad Code लगाएं (AdSense / Adsterra / Monetag)</label>
-        <p class="text-[11px] text-emerald-800">यहाँ अपना Ad HTML/Script कोड पेस्ट करें, वह तुरंत रन होकर विज्ञापन दिखाने लगेगा:</p>
+        <p class="text-[11px] text-emerald-800">यहाँ Ad HTML/Script कोड सुरक्षित रखें। फिलहाल सुरक्षा जाँच पूरी होने तक कोई Ad Script वेबसाइट पर रन नहीं होगी।</p>
         <div>
           <label class="block text-[11px] font-bold text-slate-700 mb-1">Top Banner / In-Page Push Ad Code:</label>
           <textarea id="ad-input-top" rows="2" placeholder="यहाँ पहला Ad कोड पेस्ट करें..." class="w-full p-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
@@ -830,7 +851,7 @@
           <textarea id="ad-input-article" rows="2" placeholder="यहाँ दूसरा Ad कोड पेस्ट करें..." class="w-full p-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
         </div>
         <button onclick="saveAdCodes()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 rounded-lg shadow">
-          💾 Save & Activate Ads
+          💾 Save Ad Codes (Paused)
         </button>
       </div>
 
@@ -869,12 +890,13 @@
   <!-- ==================== FIREBASE CLOUD SDK & APP LOGIC ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
       doc,
       setDoc,
+      writeBatch,
       deleteDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -895,7 +917,59 @@
     const COLLECTION_PATH = ['artifacts', 'sarkari-setu-74986', 'public', 'data', 'articles'];
     const CONFIG_DOC_PATH = ['artifacts', 'sarkari-setu-74986', 'public', 'data', 'site_config', 'social_and_ads'];
 
-    let cloudReady = false;
+    const OWNER_UID = "ONOAGBj9TPVxxUmze6oSCTziOH93";
+    let articlesCloudReady = false;
+    let configCloudReady = false;
+    let ownerSignedIn = false;
+    let articlesUnsubscribe = null;
+    let configUnsubscribe = null;
+    let articlesSnapshotEmpty = false;
+    let seedInProgress = false;
+    let seedCompleted = false;
+
+    async function seedLocalArticlesIfCloudEmpty() {
+      if (!articlesCloudReady || !ownerSignedIn || !isOwner() || !articlesSnapshotEmpty || seedInProgress || seedCompleted) return;
+      if (typeof window.getSeedArticles !== 'function') return;
+      const localArticles = window.getSeedArticles();
+      if (!Array.isArray(localArticles) || localArticles.length === 0) return;
+
+      // Validate the complete migration before creating a Firestore batch.
+      // Firestore document IDs cannot contain slashes, and a batch is limited to 500 writes.
+      const validArticles = [];
+      const seenIds = new Set();
+      for (const article of localArticles) {
+        if (!article || typeof article.id !== 'string') continue;
+        const id = article.id.trim();
+        if (!/^[A-Za-z0-9_-]{1,120}$/.test(id) || seenIds.has(id)) continue;
+        if (typeof article.title !== 'string' || typeof article.content !== 'string') continue;
+        seenIds.add(id);
+        validArticles.push({ ...article, id });
+      }
+      if (validArticles.length === 0) return;
+      if (validArticles.length > 500) {
+        updateCloudBadge(false, '🟡 Article migration needs review');
+        console.error('Initial article migration stopped: more than 500 valid articles; no documents were written.');
+        return;
+      }
+
+      seedInProgress = true;
+      try {
+        if (!isOwner() || !articlesCloudReady || !articlesSnapshotEmpty) return;
+        const batch = writeBatch(db);
+        for (const article of validArticles) {
+          batch.set(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() });
+        }
+        if (!isOwner() || !articlesCloudReady || !articlesSnapshotEmpty) return;
+        await batch.commit();
+        seedCompleted = true;
+        console.info(`Sarkari Setu: ${validArticles.length} local articles migrated to Firestore.`);
+      } catch (err) {
+        console.error('Initial article migration failed:', err);
+        updateCloudBadge(false, '🟡 Article migration failed');
+      } finally {
+        seedInProgress = false;
+      }
+    }
 
     function updateCloudBadge(isLive, text) {
       const badge = document.getElementById('cloud-status-badge');
@@ -909,102 +983,100 @@
       }
     }
 
+    function isOwner() {
+      return !!auth.currentUser && auth.currentUser.uid === OWNER_UID;
+    }
+
     window.CloudSync = {
-      saveArticleToCloud: async function (articleObj) {
-        if (!cloudReady || !auth.currentUser) return false;
+      loginOwner: async function(email, password) {
         try {
-          const docRef = doc(db, ...COLLECTION_PATH, articleObj.id);
-          await setDoc(docRef, {
-            ...articleObj,
-            updatedAt: Date.now()
-          });
-          return true;
+          const credential = await signInWithEmailAndPassword(auth, email, password);
+          if (credential.user.uid !== OWNER_UID) {
+            await signOut(auth);
+            return { ok: false, message: 'यह ईमेल वेबसाइट के अधिकृत Owner खाते से जुड़ा नहीं है।' };
+          }
+          return { ok: true };
         } catch (err) {
-          console.error('Cloud save error:', err);
-          return false;
+          console.error('Owner login error:', err);
+          return { ok: false, message: 'लॉगिन नहीं हुआ। ईमेल और पासवर्ड जाँचें।' };
         }
       },
-      deleteArticleFromCloud: async function (articleId) {
-        if (!cloudReady || !auth.currentUser) return false;
-        try {
-          const docRef = doc(db, ...COLLECTION_PATH, articleId);
-          await deleteDoc(docRef);
-          return true;
-        } catch (err) {
-          console.error('Cloud delete error:', err);
-          return false;
-        }
+      logoutOwner: async function() {
+        try { await signOut(auth); return true; }
+        catch (err) { console.error('Owner logout error:', err); return false; }
       },
-      saveSiteConfigToCloud: async function (configObj) {
-        if (!cloudReady || !auth.currentUser) return false;
+      isArticlesReady: function() {
+        return articlesCloudReady && isOwner();
+      },
+      saveArticleToCloud: async function(articleObj) {
+        if (!articlesCloudReady || !isOwner()) return false;
         try {
-          const cfgRef = doc(db, ...CONFIG_DOC_PATH);
-          await setDoc(cfgRef, configObj, { merge: true });
+          await setDoc(doc(db, ...COLLECTION_PATH, articleObj.id), { ...articleObj, updatedAt: Date.now() });
           return true;
-        } catch (err) {
-          console.error('Config cloud save error:', err);
-          return false;
-        }
+        } catch (err) { console.error('Cloud save error:', err); return false; }
+      },
+      deleteArticleFromCloud: async function(articleId) {
+        if (!articlesCloudReady || !isOwner()) return false;
+        try { await deleteDoc(doc(db, ...COLLECTION_PATH, articleId)); return true; }
+        catch (err) { console.error('Cloud delete error:', err); return false; }
+      },
+      saveSiteConfigToCloud: async function(configObj) {
+        if (!configCloudReady || !isOwner()) return false;
+        try { await setDoc(doc(db, ...CONFIG_DOC_PATH), configObj, { merge: true }); return true; }
+        catch (err) { console.error('Config cloud save error:', err); return false; }
+      },
+      restoreArticlesBatch: async function(articleList) {
+        if (!articlesCloudReady || !isOwner() || !Array.isArray(articleList) || articleList.length < 1 || articleList.length > 500) return false;
+        try {
+          const batch = writeBatch(db);
+          articleList.forEach(article => batch.set(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() }));
+          await batch.commit();
+          return true;
+        } catch (err) { console.error('Backup restore cloud error:', err); return false; }
       }
     };
 
-    signInAnonymously(auth)
-      .then(() => {
-        onAuthStateChanged(auth, (user) => {
-          if (!user) return;
-          const colRef = collection(db, ...COLLECTION_PATH);
-          onSnapshot(
-            colRef,
-            async (snapshot) => {
-              cloudReady = true;
-              updateCloudBadge(true, '🟢 Cloud Live');
+    onAuthStateChanged(auth, (user) => {
+      ownerSignedIn = !!user && user.uid === OWNER_UID;
+      window.SarkariSetuOwnerUid = ownerSignedIn ? user.uid : null;
+      if (typeof window.onOwnerAuthChanged === 'function') window.onOwnerAuthChanged(ownerSignedIn);
+      if (ownerSignedIn) seedLocalArticlesIfCloudEmpty();
+    });
 
-              if (snapshot.empty) {
-                if (typeof window.getSeedArticles === 'function') {
-                  const seeds = window.getSeedArticles();
-                  for (const item of seeds) {
-                    await window.CloudSync.saveArticleToCloud(item);
-                  }
-                }
-                return;
-              }
+    const colRef = collection(db, ...COLLECTION_PATH);
+    articlesUnsubscribe = onSnapshot(colRef, (snapshot) => {
+      articlesCloudReady = true;
+      updateCloudBadge(true, '🟢 Articles Cloud Live');
+      articlesSnapshotEmpty = snapshot.empty;
+      if (snapshot.empty) {
+        seedLocalArticlesIfCloudEmpty();
+        return;
+      }
+      const cloudArticles = [];
+      snapshot.forEach((docSnap) => cloudArticles.push(docSnap.data()));
+      cloudArticles.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (typeof window.applyCloudArticles === 'function') window.applyCloudArticles(cloudArticles);
+    }, (error) => {
+      console.warn('Firestore articles listener warning:', error.message);
+      articlesCloudReady = false;
+      updateCloudBadge(false, '🟡 Articles: Check Firestore Rules');
+    });
 
-              const cloudArticles = [];
-              snapshot.forEach((docSnap) => {
-                cloudArticles.push(docSnap.data());
-              });
-
-              cloudArticles.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-              if (typeof window.applyCloudArticles === 'function') {
-                window.applyCloudArticles(cloudArticles);
-              }
-            },
-            (error) => {
-              console.warn('Firestore listener warning:', error.message);
-              updateCloudBadge(false, '🟡 Check Firestore Rules');
-            }
-          );
-
-          const cfgRef = doc(db, ...CONFIG_DOC_PATH);
-          onSnapshot(cfgRef, (docSnap) => {
-            if (docSnap.exists() && typeof window.applyCloudSiteConfig === 'function') {
-              window.applyCloudSiteConfig(docSnap.data());
-            }
-          });
-        });
-      })
-      .catch((err) => {
-        console.warn('Auth warning:', err.message);
-        updateCloudBadge(false, '🟡 Offline Mode');
-      });
+    configUnsubscribe = onSnapshot(doc(db, ...CONFIG_DOC_PATH), (docSnap) => {
+      configCloudReady = true;
+      if (docSnap.exists() && typeof window.applyCloudSiteConfig === 'function') {
+        window.applyCloudSiteConfig(docSnap.data());
+      }
+    }, (error) => {
+      configCloudReady = false;
+      console.warn('Firestore config listener warning:', error.message);
+    });
   </script>
 
   <script>
     const STORAGE_ARTICLES_KEY = 'sarkari_setu_articles_v1';
-    const STORAGE_PIN_KEY = 'sarkari_setu_admin_pin_v1';
     const STORAGE_ADS_KEY = 'sarkari_setu_ads_v1';
     const STORAGE_SOCIAL_KEY = 'sarkari_setu_social_v1';
-    const SESSION_ADMIN_KEY = 'sarkari_setu_is_admin';
 
     const CATEGORIES = [
       'All',
@@ -1017,8 +1089,8 @@
     ];
 
     function generateBannerSVG(title, category, bg1 = '#1e3a8a', bg2 = '#1d4ed8') {
-      const safeTitle = (title || 'Sarkari Setu Update').slice(0, 34);
-      const safeCat = (category || 'UPDATE').toUpperCase();
+      const safeTitle = escapeHTML((title || 'Sarkari Setu Update').slice(0, 34));
+      const safeCat = escapeHTML((category || 'UPDATE').slice(0, 34).toUpperCase());
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -1217,6 +1289,7 @@
     });
 
     window.addEventListener('hashchange', handleHashRoute);
+    window.addEventListener('popstate', handleHashRoute);
 
     function initData() {
       try {
@@ -1252,7 +1325,7 @@
 
     window.applyCloudSiteConfig = function (cfg) {
       if (!cfg) return;
-      if (cfg.waLink || cfg.tgLink) {
+      if (cfg.waLink !== undefined || cfg.tgLink !== undefined) {
         localStorage.setItem(STORAGE_SOCIAL_KEY, JSON.stringify({ wa: cfg.waLink || '', tg: cfg.tgLink || '' }));
         loadSavedSocialLinks();
       }
@@ -1270,6 +1343,52 @@
       }
     }
 
+    // Export the current cloud-synced article list for the static SEO page generator.
+    // The export contains public article content only; never include Firebase credentials.
+    function exportArticlesForSEO() {
+      if (!isAdminLoggedIn() || !window.CloudSync || !window.CloudSync.isArticlesReady()) {
+        showToast('SEO Export से पहले Owner login और Articles Cloud Sync का Live होना ज़रूरी है।', true);
+        return;
+      }
+      try {
+        const exportData = {
+          schemaVersion: 1,
+          siteName: 'Sarkari Setu',
+          siteUrl: 'https://ks4449589.github.io/',
+          exportedAt: new Date().toISOString(),
+          articles: articles.map((article) => ({
+            id: String(article.id || ''),
+            title: String(article.title || ''),
+            category: String(article.category || ''),
+            date: String(article.date || ''),
+            readTime: String(article.readTime || '3 Min Read'),
+            summary: String(article.summary || ''),
+            content: String(article.content || ''),
+            links: Array.isArray(article.links) ? article.links.map((link) => ({
+              label: String(link.label || ''),
+              text: String(link.text || 'Open'),
+              url: String(link.url || '')
+            })) : [],
+            image: typeof article.image === 'string' && /^https:\/\//i.test(article.image)
+              ? article.image : ''
+          })).filter((article) => article.id && article.title && article.content)
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'sarkari-setu-articles-export.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast(exportData.articles.length + ' articles का SEO export डाउनलोड हो गया।');
+      } catch (error) {
+        console.error('SEO export failed:', error);
+        showToast('SEO export नहीं बन पाया। दोबारा कोशिश करें।', true);
+      }
+    }
+
     function updateLiveDate() {
       const now = new Date();
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
@@ -1277,72 +1396,64 @@
       if (el) el.textContent = '📅 ' + now.toLocaleDateString('hi-IN', options);
     }
 
-    // ==================== ADMIN AUTHENTICATION ====================
-    function getAdminPin() {
-      return localStorage.getItem(STORAGE_PIN_KEY) || '1234';
-    }
-
+    // ==================== OWNER AUTHENTICATION (FIREBASE) ====================
     function isAdminLoggedIn() {
-      return sessionStorage.getItem(SESSION_ADMIN_KEY) === 'true';
+      return window.SarkariSetuOwnerUid === 'ONOAGBj9TPVxxUmze6oSCTziOH93';
     }
 
     function checkAdminSession() {
       const loggedIn = isAdminLoggedIn();
       const ribbon = document.getElementById('admin-ribbon');
       const topBtn = document.getElementById('top-admin-btn');
-
-      if (loggedIn) {
-        ribbon.classList.remove('hidden');
-        topBtn.innerHTML = '✅ Admin Active';
-      } else {
-        ribbon.classList.add('hidden');
-        topBtn.innerHTML = '🔒 Admin Login';
-      }
+      if (ribbon) ribbon.classList.toggle('hidden', !loggedIn);
+      if (topBtn) topBtn.innerHTML = loggedIn ? '✅ Owner Active' : '🔒 Owner Login';
     }
 
-    function handleAdminTrigger() {
-      if (isAdminLoggedIn()) {
-        openEditorModal();
-      } else {
-        document.getElementById('admin-pin-input').value = '';
-        document.getElementById('login-error-msg').classList.add('hidden');
-        openModal('login-modal');
-        setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
-      }
-    }
-
-    function submitAdminLogin(e) {
-      e.preventDefault();
-      const enteredPin = document.getElementById('admin-pin-input').value.trim();
-      if (enteredPin === getAdminPin()) {
-        sessionStorage.setItem(SESSION_ADMIN_KEY, 'true');
-        closeModal('login-modal');
-        checkAdminSession();
-        renderAllViews();
-        if (activeArticleId) openArticle(activeArticleId, false);
-        showToast('स्वागत है Karan Singh Rajput! Admin Panel खुल गया है।');
-      } else {
-        document.getElementById('login-error-msg').classList.remove('hidden');
-      }
-    }
-
-    function logoutAdmin() {
-      sessionStorage.removeItem(SESSION_ADMIN_KEY);
+    window.onOwnerAuthChanged = function(isOwner) {
+      window.SarkariSetuOwnerUid = isOwner ? 'ONOAGBj9TPVxxUmze6oSCTziOH93' : null;
       checkAdminSession();
       renderAllViews();
       if (activeArticleId) openArticle(activeArticleId, false);
-      showToast('Admin Mode से Logout हो गए हैं।');
+    };
+
+    function handleAdminTrigger() {
+      if (isAdminLoggedIn()) { openEditorModal(); return; }
+      const email = document.getElementById('owner-email-input');
+      const password = document.getElementById('owner-password-input');
+      if (email) email.value = 'sarkarisetu97@gmail.com';
+      if (password) password.value = '';
+      document.getElementById('login-error-msg').classList.add('hidden');
+      openModal('login-modal');
+      setTimeout(() => password && password.focus(), 100);
     }
 
-    function updateAdminPin() {
-      const newPin = document.getElementById('new-pin-input').value.trim();
-      if (newPin.length < 4) {
-        showToast('PIN कम से कम 4 अंकों का होना चाहिए।', true);
+    async function submitAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('owner-email-input').value.trim();
+      const password = document.getElementById('owner-password-input').value;
+      const errorEl = document.getElementById('login-error-msg');
+      errorEl.classList.add('hidden');
+      if (!window.CloudSync) {
+        errorEl.textContent = 'Firebase अभी लोड नहीं हुआ। कुछ सेकंड बाद दोबारा कोशिश करें।';
+        errorEl.classList.remove('hidden');
         return;
       }
-      localStorage.setItem(STORAGE_PIN_KEY, newPin);
-      document.getElementById('new-pin-input').value = '';
-      showToast('Admin PIN सफलतापूर्वक बदल दिया गया है!');
+      const result = await window.CloudSync.loginOwner(email, password);
+      if (result.ok) {
+        closeModal('login-modal');
+        showToast('Owner Login सफल! Admin Panel खुल गया है।');
+      } else {
+        errorEl.textContent = result.message || 'लॉगिन असफल रहा।';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    async function logoutAdmin() {
+      if (window.CloudSync) await window.CloudSync.logoutOwner();
+      checkAdminSession();
+      renderAllViews();
+      if (activeArticleId) openArticle(activeArticleId, false);
+      showToast('Owner account से Logout हो गया है।');
     }
 
     // ==================== SOCIAL CHANNEL LINKS & REAL SCRIPT EXECUTOR FOR ADS ====================
@@ -1359,15 +1470,38 @@
       openModal('settings-modal');
     }
 
-    function saveSocialLinks() {
-      const waLink = document.getElementById('social-input-wa').value.trim();
-      const tgLink = document.getElementById('social-input-tg').value.trim();
+    function normalizeSocialUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return '';
+      try {
+        const parsed = new URL(value.trim());
+        if (parsed.protocol !== 'https:') return null;
+        return parsed.href;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveSocialLinks() {
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('पहले Owner account से लॉगिन करें।', true);
+        return;
+      }
+      const waInput = document.getElementById('social-input-wa').value.trim();
+      const tgInput = document.getElementById('social-input-tg').value.trim();
+      const waLink = normalizeSocialUrl(waInput);
+      const tgLink = normalizeSocialUrl(tgInput);
+      if (waLink === null || tgLink === null) {
+        showToast('कृपया WhatsApp और Telegram के लिए सही HTTPS लिंक डालें।', true);
+        return;
+      }
+      const saved = await window.CloudSync.saveSiteConfigToCloud({ waLink, tgLink });
+      if (!saved) {
+        showToast('Cloud पर सेव नहीं हुआ। कृपया Owner login और Firestore Rules जाँचें।', true);
+        return;
+      }
       localStorage.setItem(STORAGE_SOCIAL_KEY, JSON.stringify({ wa: waLink, tg: tgLink }));
       loadSavedSocialLinks();
-      if (window.CloudSync) {
-        window.CloudSync.saveSiteConfigToCloud({ waLink, tgLink });
-      }
-      showToast('WhatsApp और Telegram Channel लिंक सेव होकर Live हो गया है!');
+      showToast('WhatsApp और Telegram लिंक Cloud पर सेव हो गए हैं!');
     }
 
     function loadSavedSocialLinks() {
@@ -1376,15 +1510,17 @@
         const waBtns = [document.getElementById('whatsapp-join-btn'), document.getElementById('reader-wa-btn')];
         const tgBtns = [document.getElementById('telegram-join-btn'), document.getElementById('reader-tg-btn')];
 
+        const safeWa = normalizeSocialUrl(saved.wa);
+        const safeTg = normalizeSocialUrl(saved.tg);
         waBtns.forEach(btn => {
           if (!btn) return;
-          btn.href = saved.wa || '#';
-          btn.dataset.configured = saved.wa ? 'true' : 'false';
+          btn.href = safeWa || '#';
+          btn.dataset.configured = safeWa ? 'true' : 'false';
         });
         tgBtns.forEach(btn => {
           if (!btn) return;
-          btn.href = saved.tg || '#';
-          btn.dataset.configured = saved.tg ? 'true' : 'false';
+          btn.href = safeTg || '#';
+          btn.dataset.configured = safeTg ? 'true' : 'false';
         });
       } catch (e) {}
     }
@@ -1439,32 +1575,64 @@
       }
     }
 
-    function saveAdCodes() {
+    async function saveAdCodes() {
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('Ad Settings सेव करने के लिए Owner login ज़रूरी है।', true);
+        return;
+      }
+
       const topCode = document.getElementById('ad-input-top').value.trim();
       const articleCode = document.getElementById('ad-input-article').value.trim();
+
+      // Keep ad snippets paused; save them only after Firestore confirms the write.
+      const saved = await window.CloudSync.saveSiteConfigToCloud({
+        topAd: topCode,
+        articleAd: articleCode
+      });
+      if (!saved) {
+        showToast('Ad Settings Cloud पर सेव नहीं हुईं। Owner login और Firestore Rules जाँचें।', true);
+        return;
+      }
+
       localStorage.setItem(STORAGE_ADS_KEY, JSON.stringify({ top: topCode, article: articleCode }));
       loadSavedAds();
-      if (window.CloudSync) {
-        window.CloudSync.saveSiteConfigToCloud({ topAd: topCode, articleAd: articleCode });
-      }
       closeModal('settings-modal');
-      showToast('Ad कोड सेव होकर Run हो गया है!');
+      showToast('Ad कोड Cloud में सेव हो गए हैं। सुरक्षा जाँच पूरी होने तक Ads बंद रहेंगे।');
     }
 
+    // Ads are temporarily paused while intrusive popup sources are reviewed.
+    // Saved ad snippets remain stored and are NOT deleted; re-enable only after review.
     function loadSavedAds() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_ADS_KEY) || '{}');
-        if (saved.top) {
-          injectExecutableAdCode('ad-code-top', saved.top, 'top');
-        }
-        if (saved.article) {
-          injectExecutableAdCode('ad-code-article', saved.article, 'article');
-        }
-      } catch (e) {}
+      const top = document.getElementById('ad-code-top');
+      const article = document.getElementById('ad-code-article');
+      if (top) top.replaceChildren();
+      if (article) article.replaceChildren();
+      return;
     }
 
     // ==================== NAVIGATION & ROUTING ====================
+    const STATIC_ARTICLE_PATHS = {
+      'art-rtps-bihar': '/articles/bihar-jati-aay-niwas-online-apply-2026/',
+      'art-ayushman-card': '/articles/ayushman-card-download-online-apply-2026/',
+      'art-bihar-scholarship': '/articles/bihar-board-scholarship-2026/',
+      'art-pm-kisan': '/articles/pm-kisan-samman-nidhi-ekyc/',
+      'art-pan-card': '/articles/pan-card-correction-online-2026/',
+      'art-bssc-admit': '/articles/bssc-inter-level-admit-card-2026/'
+    };
+
+    function getArticlePublicUrl(articleId) {
+      return STATIC_ARTICLE_PATHS[articleId] || ('/?article=' + encodeURIComponent(articleId));
+    }
+
     function handleHashRoute() {
+      const queryArticleId = new URLSearchParams(window.location.search).get('article');
+      if (queryArticleId) {
+        const queryArticle = articles.find(a => a.id === queryArticleId);
+        if (queryArticle) {
+          openArticle(queryArticleId, false);
+          return;
+        }
+      }
       const hash = window.location.hash;
       if (hash.startsWith('#article/')) {
         const id = hash.replace('#article/', '').trim();
@@ -1491,6 +1659,7 @@
 
     function showHomeView() {
       activeArticleId = null;
+      updateArticleSEO(null);
       document.getElementById('article-reader-view').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
     }
@@ -1565,7 +1734,7 @@
       const ticker = document.getElementById('breaking-ticker');
       const featuredPosts = articles.slice(0, 6);
       const itemsHtml = featuredPosts.map(art => `
-        <button onclick="openArticle('${art.id}')" class="inline-flex items-center gap-2 hover:text-red-600 transition whitespace-nowrap">
+        <button onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="inline-flex items-center gap-2 hover:text-red-600 transition whitespace-nowrap">
           <span class="text-red-600 font-extrabold">●</span>
           <span>${escapeHTML(art.title)}</span>
         </button>
@@ -1688,7 +1857,7 @@
 
       grid.innerHTML = filtered.map(art => `
         <article class="bg-white rounded-2xl overflow-hidden shadow-xs border border-slate-200 hover:shadow-md transition flex flex-col justify-between group">
-          <div onclick="openArticle('${art.id}')" class="cursor-pointer">
+          <div onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="cursor-pointer">
             <div class="relative aspect-video bg-slate-100 overflow-hidden">
               <img src="${art.image}" alt="${escapeHTML(art.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute top-2.5 left-2.5 bg-blue-800/95 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">
@@ -1711,7 +1880,7 @@
           </div>
 
           <div class="px-4 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button onclick="openArticle('${art.id}')" class="text-xs font-extrabold text-blue-700 hover:text-red-600 transition">
+            <button onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="text-xs font-extrabold text-blue-700 hover:text-red-600 transition">
               पूरा पढ़ें »
             </button>
 
@@ -1735,7 +1904,7 @@
     function renderSidebarWidgets() {
       const quickContainer = document.getElementById('sidebar-quick-links');
       quickContainer.innerHTML = articles.slice(0, 6).map(art => `
-        <button onclick="openArticle('${art.id}')" class="w-full text-left px-4 py-3 hover:bg-blue-50/70 transition flex items-start gap-2.5 group">
+        <button onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="w-full text-left px-4 py-3 hover:bg-blue-50/70 transition flex items-start gap-2.5 group">
           <span class="text-red-600 font-extrabold mt-0.5">➤</span>
           <span class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-700 line-clamp-2 leading-snug">
             ${escapeHTML(art.title)}
@@ -1755,6 +1924,80 @@
       }).join('');
     }
 
+    // Keep search/social metadata aligned with the article currently shown in the SPA.
+    function setCanonicalUrl(url) {
+      let link = document.head.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'canonical';
+        document.head.appendChild(link);
+      }
+      link.href = url;
+    }
+
+    function setSeoMeta(attribute, key, value) {
+      let node = document.head.querySelector(`meta[${attribute}="${key}"]`);
+      if (!node) {
+        node = document.createElement('meta');
+        node.setAttribute(attribute, key);
+        document.head.appendChild(node);
+      }
+      node.setAttribute('content', value || '');
+    }
+
+    function updateArticleSEO(article) {
+      if (!article) {
+        document.title = 'सरकारी सेतु (Sarkari Setu) - Sarkari Yojana, Bihar Update, Online Form & Jobs';
+        setSeoMeta('name', 'description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट, छात्रवृत्ति और ऑनलाइन सेवाओं की हिंदी जानकारी।');
+        setSeoMeta('property', 'og:type', 'website');
+        setSeoMeta('property', 'og:title', 'सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म');
+        setSeoMeta('property', 'og:description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट, छात्रवृत्ति और ऑनलाइन सेवाओं की हिंदी जानकारी।');
+        setSeoMeta('property', 'og:url', 'https://ks4449589.github.io/');
+        setCanonicalUrl('https://ks4449589.github.io/');
+        setSeoMeta('name', 'twitter:title', 'सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म');
+        setSeoMeta('name', 'twitter:description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट और ऑनलाइन सेवाओं की हिंदी जानकारी।');
+        const oldSchema = document.getElementById('article-seo-schema');
+        if (oldSchema) oldSchema.remove();
+        return;
+      }
+
+      const description = (article.summary || article.title).replace(/\\s+/g, ' ').slice(0, 300);
+      const articleUrl = window.location.origin + getArticlePublicUrl(article.id);
+      setCanonicalUrl(articleUrl);
+      document.title = article.title + ' | सरकारी सेतु';
+      setSeoMeta('name', 'description', description);
+      setSeoMeta('property', 'og:type', 'article');
+      setSeoMeta('property', 'og:title', article.title + ' | सरकारी सेतु');
+      setSeoMeta('property', 'og:description', description);
+      setSeoMeta('property', 'og:url', articleUrl);
+      setSeoMeta('name', 'twitter:title', article.title + ' | सरकारी सेतु');
+      setSeoMeta('name', 'twitter:description', description);
+
+      let schema = document.getElementById('article-seo-schema');
+      if (!schema) {
+        schema = document.createElement('script');
+        schema.type = 'application/ld+json';
+        schema.id = 'article-seo-schema';
+        document.head.appendChild(schema);
+      }
+      const bodyText = document.createElement('div');
+      bodyText.innerHTML = formatArticleContent(article.content || '');
+      schema.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description,
+        articleSection: article.category || 'सरकारी अपडेट',
+        inLanguage: 'hi-IN',
+        datePublished: safeArticleDate(article.date),
+        dateModified: safeArticleDate(article.updatedAt),
+        author: { '@type': 'Organization', name: 'Sarkari Setu' },
+        publisher: { '@type': 'Organization', name: 'Sarkari Setu', url: 'https://ks4449589.github.io/' },
+        mainEntityOfPage: articleUrl,
+        articleBody: (bodyText.textContent || '').replace(/\\s+/g, ' ').slice(0, 5000)
+      });
+    }
+
     // ==================== SINGLE ARTICLE READER & DEEP LINKING ====================
     function openArticle(id, pushHistory = true) {
       const art = articles.find(a => a.id === id);
@@ -1763,13 +2006,18 @@
         return;
       }
 
+      updateArticleSEO(art);
+
       if (activeArticleId && activeArticleId !== id) {
         navigationHistory.push(activeArticleId);
       }
       activeArticleId = id;
 
       if (pushHistory) {
-        window.history.pushState(null, '', `#article/${id}`);
+        const url = new URL(window.location.href);
+        url.searchParams.set('article', id);
+        url.hash = '';
+        window.history.pushState(null, '', url.pathname + url.search);
       }
 
       document.getElementById('home-view').classList.add('hidden');
@@ -1792,7 +2040,7 @@
           e.preventDefault();
           const targetId = linkEl.getAttribute('data-article-id');
           if (targetId) {
-            openArticle(targetId, true);
+            window.location.href = getArticlePublicUrl(targetId);
           }
         });
       });
@@ -1816,13 +2064,12 @@
               </div>
             `;
           }
+          const safeUrl = safeExternalURL(lk.url);
           return `
             <div class="grid grid-cols-12 items-center px-4 py-3 text-xs sm:text-sm">
               <div class="col-span-7 sm:col-span-8 font-bold text-slate-800">${escapeHTML(lk.label)}</div>
               <div class="col-span-5 sm:col-span-4 text-right">
-                <a href="${escapeHTML(lk.url || '#')}" target="_blank" rel="noopener noreferrer" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg shadow-xs transition">
-                  ${escapeHTML(lk.text || 'Click Here')}
-                </a>
+                ${safeUrl ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg shadow-xs transition">${escapeHTML(lk.text || 'Click Here')}</a>` : '<span class="text-slate-500">लिंक उपलब्ध नहीं</span>'}
               </div>
             </div>
           `;
@@ -1842,7 +2089,7 @@
 
       const related = articles.filter(a => a.id !== art.id).slice(0, 4);
       document.getElementById('related-articles-grid').innerHTML = related.map(rel => `
-        <div onclick="openArticle('${rel.id}')" class="cursor-pointer bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3 transition">
+        <div onclick="window.location.href=getArticlePublicUrl('${rel.id}')" class="cursor-pointer bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3 transition">
           <img src="${rel.image}" alt="" class="w-20 h-14 rounded-lg object-cover shrink-0" />
           <div>
             <span class="text-[10px] font-bold text-blue-700 uppercase">${escapeHTML(rel.category)}</span>
@@ -1876,18 +2123,94 @@
       }
     }
 
-    function formatArticleContent(raw) {
-      if (!raw) return '';
-      if (!raw.includes('<p>') && !raw.includes('<h2>') && !raw.includes('<ul>') && !raw.includes('<div') && !raw.includes('<table')) {
-        return raw
-          .split('\n')
-          .filter(line => line.trim() !== '')
-          .map(line => `<p>${line}</p>`)
-          .join('');
-      }
-      return raw;
+    // Render article HTML through a strict DOM allowlist before it reaches innerHTML.
+    function sanitizeArticleHTML(raw) {
+      const parser = new DOMParser();
+      const parsed = parser.parseFromString(String(raw || ''), 'text/html');
+      const allowedTags = new Set(['P','H2','H3','H4','UL','OL','LI','STRONG','B','EM','I','U','SPAN','DIV','TABLE','THEAD','TBODY','TR','TH','TD','A','BR','BLOCKQUOTE','IMG','HR']);
+      const blockedTags = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','SVG','MATH','TEMPLATE','BASE','META','LINK','AUDIO','VIDEO','SOURCE','PORTAL']);
+      const allowedClasses = new Set(['text-highlight','text-red-bold','sarkari-table','word-box','box-blue','box-yellow','box-green','internal-article-link']);
+      const cleanNode = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
+        if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+        const tag = node.tagName.toUpperCase();
+        if (blockedTags.has(tag)) return document.createDocumentFragment();
+        const children = document.createDocumentFragment();
+        Array.from(node.childNodes).forEach(child => children.appendChild(cleanNode(child)));
+        if (!allowedTags.has(tag)) return children;
+        const clean = document.createElement(tag.toLowerCase());
+        if (node.hasAttribute('class')) {
+          const classes = node.getAttribute('class').split(/\s+/).filter(name => allowedClasses.has(name));
+          if (classes.length) clean.className = classes.join(' ');
+        }
+        if (tag === 'A') {
+          const href = (node.getAttribute('href') || '').trim();
+          const internal = /^#article\/[A-Za-z0-9_-]{1,120}$/.test(href);
+          let safeHref = '';
+          if (internal || /^#[A-Za-z][A-Za-z0-9_-]{0,80}$/.test(href)) safeHref = href;
+          else {
+            try {
+              const url = new URL(href, window.location.origin);
+              if (url.protocol === 'https:' || url.protocol === 'http:') safeHref = url.href;
+            } catch (_) {}
+          }
+          if (safeHref) clean.setAttribute('href', safeHref);
+          if (internal && clean.classList.contains('internal-article-link')) clean.setAttribute('data-article-id', href.slice('#article/'.length));
+          if (safeHref.startsWith('http')) {
+            clean.setAttribute('target', '_blank');
+            clean.setAttribute('rel', 'noopener noreferrer');
+          }
+          const title = node.getAttribute('title');
+          if (title) clean.setAttribute('title', title.slice(0, 200));
+        } else if (tag === 'IMG') {
+          const src = (node.getAttribute('src') || '').trim();
+          try {
+            const url = new URL(src, window.location.origin);
+            if (url.protocol === 'https:') clean.setAttribute('src', url.href);
+          } catch (_) {}
+          ['alt','title'].forEach(name => {
+            const value = node.getAttribute(name);
+            if (value) clean.setAttribute(name, value.slice(0, 300));
+          });
+          clean.setAttribute('loading', 'lazy');
+          clean.setAttribute('referrerpolicy', 'no-referrer');
+        } else if (tag === 'TH' || tag === 'TD') {
+          ['colspan','rowspan'].forEach(name => {
+            const value = node.getAttribute(name);
+            if (value && /^\d{1,2}$/.test(value) && Number(value) >= 1) clean.setAttribute(name, value);
+          });
+        }
+        clean.appendChild(children);
+        return clean;
+      };
+      const output = document.createElement('div');
+      Array.from(parsed.body.childNodes).forEach(node => output.appendChild(cleanNode(node)));
+      return output.innerHTML;
     }
 
+    function formatArticleContent(raw) {
+      if (!raw) return '';
+      let content = String(raw);
+      if (!content.includes('<p') && !content.includes('<h2') && !content.includes('<ul') && !content.includes('<div') && !content.includes('<table')) {
+        content = content.split('\n').filter(line => line.trim() !== '').map(line => '<p>' + line + '</p>').join('');
+      }
+      return sanitizeArticleHTML(content);
+    }
+
+    function safeExternalURL(value) {
+      try {
+        const url = new URL(String(value || '').trim());
+        return url.protocol === 'https:' ? url.href : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function safeArticleDate(value) {
+      if (!value) return undefined;
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+    }
     function shareCurrentArticle() {
       const shareUrl = window.location.href;
       const tempInput = document.createElement('input');
@@ -2080,9 +2403,21 @@
       reader.readAsDataURL(file);
     }
 
-    function saveArticle(e) {
+    async function saveArticle(e) {
       e.preventDefault();
-      if (!isAdminLoggedIn()) return;
+      if (!isAdminLoggedIn()) {
+        showToast('Owner login आवश्यक है।', true);
+        return;
+      }
+      if (!window.CloudSync) {
+        showToast('Firebase अभी लोड नहीं हुआ। दोबारा कोशिश करें।', true);
+        return;
+      }
+
+      if (!window.CloudSync.isArticlesReady || !window.CloudSync.isArticlesReady()) {
+        showToast('Articles Cloud Sync Live होने तक नया आर्टिकल सेव/पब्लिश नहीं होगा।', true);
+        return;
+      }
 
       const editId = document.getElementById('edit-article-id').value.trim();
       const title = document.getElementById('art-title').value.trim();
@@ -2092,78 +2427,97 @@
       const content = document.getElementById('art-content').value.trim();
       const featured = document.getElementById('art-featured').checked;
 
+      if (!title || title.length > 300 || !content || content.length > 500000) {
+        showToast('शीर्षक ज़रूरी है (अधिकतम 300 अक्षर) और Article Content 5 लाख अक्षरों से कम होना चाहिए।', true);
+        return;
+      }
+      if (!CATEGORIES.includes(category) || category === 'All') {
+        showToast('कृपया सही Article Category चुनें।', true);
+        return;
+      }
+      if (summary.length > 2000) {
+        showToast('Article Summary अधिकतम 2,000 अक्षरों का रखें।', true);
+        return;
+      }
+      if (customImage && !(/^https:\/\//i.test(customImage) || /^data:image\/(jpeg|png|webp);base64,/i.test(customImage))) {
+        showToast('Image के लिए HTTPS URL या JPG/PNG/WebP upload उपयोग करें।', true);
+        return;
+      }
+
       const links = [];
       document.querySelectorAll('.link-row-item').forEach(row => {
-        const label = row.querySelector('.link-label').value.trim();
-        const text = row.querySelector('.link-text').value.trim() || 'Click Here';
-        const url = row.querySelector('.link-url').value.trim();
-        if (label && url) {
-          links.push({ label, text, url });
-        }
+        const label = row.querySelector('.link-label').value.trim().slice(0, 120);
+        const linkText = row.querySelector('.link-text').value.trim().slice(0, 80) || 'Click Here';
+        const rawUrl = row.querySelector('.link-url').value.trim();
+        const url = /^#article\/[A-Za-z0-9_-]{1,120}$/.test(rawUrl) ? rawUrl : safeExternalURL(rawUrl);
+        if (label && url && links.length < 30) links.push({ label, text: linkText, url });
       });
 
       const finalImage = customImage || generateBannerSVG(title, category);
-      const wordCount = content.replace(/<[^>]*>/g, '').split(/\s+/).length;
+      const wordCount = content.replace(/<[^>]*>/g, '').split(/\\s+/).length;
       const readTime = Math.max(1, Math.ceil(wordCount / 180)) + ' Min Read';
 
       if (editId) {
         const idx = articles.findIndex(a => a.id === editId);
-        if (idx !== -1) {
-          const updatedObj = {
-            ...articles[idx],
-            title,
-            category,
-            image: finalImage,
-            summary,
-            content,
-            featured,
-            links,
-            readTime
-          };
-          articles[idx] = updatedObj;
-          saveArticlesToStorage();
-          if (window.CloudSync) window.CloudSync.saveArticleToCloud(updatedObj);
-          closeModal('editor-modal');
-          renderAllViews();
-          if (activeArticleId === editId) openArticle(editId, false);
-          showToast('आर्टिकल सफलतापूर्वक अपडेट व Cloud पर लाइव हो गया!');
+        if (idx === -1) return;
+        const previous = articles[idx];
+        const updatedObj = {
+          ...previous, title, category, image: finalImage, summary, content,
+          featured, links, readTime
+        };
+        const saved = await window.CloudSync.saveArticleToCloud(updatedObj);
+        if (!saved) {
+          showToast('आर्टिकल Cloud पर सेव नहीं हुआ। कोई बदलाव लागू नहीं किया गया।', true);
+          return;
         }
+        articles[idx] = updatedObj;
+        saveArticlesToStorage();
+        closeModal('editor-modal');
+        renderAllViews();
+        if (activeArticleId === editId) openArticle(editId, false);
+        showToast('आर्टिकल सफलतापूर्वक अपडेट होकर Cloud पर लाइव हो गया!');
       } else {
         const now = new Date();
         const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
         const newArticle = {
-          id: 'art-' + Date.now(),
-          createdAt: Date.now(),
-          title,
-          category,
-          date: dateStr,
-          readTime,
-          featured,
-          image: finalImage,
-          summary,
-          content,
-          links
+          id: 'art-' + Date.now(), createdAt: Date.now(), title, category, date: dateStr,
+          readTime, featured, image: finalImage, summary, content, links
         };
+        const saved = await window.CloudSync.saveArticleToCloud(newArticle);
+        if (!saved) {
+          showToast('आर्टिकल Cloud पर पब्लिश नहीं हुआ। कृपया दोबारा कोशिश करें।', true);
+          return;
+        }
         articles.unshift(newArticle);
         saveArticlesToStorage();
-        if (window.CloudSync) window.CloudSync.saveArticleToCloud(newArticle);
         closeModal('editor-modal');
         renderAllViews();
         openArticle(newArticle.id, true);
-        showToast('नया आर्टिकल पब्लिश होकर सभी Viewers के लिए लाइव हो गया!');
+        showToast('नया आर्टिकल सभी Viewers के लिए लाइव हो गया!');
       }
     }
 
-    function deleteArticle(id) {
-      if (!isAdminLoggedIn()) return;
+    async function deleteArticle(id) {
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('Owner login आवश्यक है।', true);
+        return;
+      }
+      if (!window.CloudSync.isArticlesReady || !window.CloudSync.isArticlesReady()) {
+        showToast('Articles Cloud Sync Live नहीं है। Delete नहीं किया गया।', true);
+        return;
+      }
+      const existing = articles.find(a => a.id === id);
+      if (!existing) return;
+      const deleted = await window.CloudSync.deleteArticleFromCloud(id);
+      if (!deleted) {
+        showToast('Cloud से आर्टिकल डिलीट नहीं हुआ।', true);
+        return;
+      }
       articles = articles.filter(a => a.id !== id);
       saveArticlesToStorage();
-      if (window.CloudSync) window.CloudSync.deleteArticleFromCloud(id);
       renderAllViews();
-      if (activeArticleId === id) {
-        navigateHome();
-      }
-      showToast('आर्टिकल Cloud व वेबसाइट से डिलीट कर दिया गया है।');
+      if (activeArticleId === id) navigateHome();
+      showToast('आर्टिकल Cloud और वेबसाइट से डिलीट हो गया।');
     }
 
     // ==================== LEGAL PAGES (WITH FOUNDER PROFILE) ====================
@@ -2221,36 +2575,96 @@
 
     // ==================== BACKUP & RESTORE ====================
     function exportBackupJSON() {
-      const dataStr = JSON.stringify(articles, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sarkari-setu-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('बैकअप फाइल डाउनलोड हो गई है!');
+      if (!isAdminLoggedIn() || !window.CloudSync || !window.CloudSync.isArticlesReady()) {
+        showToast('Backup से पहले Owner login और Articles Cloud Sync का Live होना ज़रूरी है।', true);
+        return;
+      }
+      try {
+        const dataStr = JSON.stringify(articles, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sarkari-setu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup डाउनलोड हो गया।');
+      } catch (err) {
+        console.error('Backup export failed:', err);
+        showToast('Backup डाउनलोड नहीं हो पाया।', true);
+      }
     }
 
-    function importBackupJSON(e) {
-      const file = e.target.files[0];
+    async function importBackupJSON(e) {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const resetPicker = () => { e.target.value = ''; };
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('Backup Restore के लिए Owner login और Cloud connection ज़रूरी है।', true);
+        resetPicker();
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Backup file 5 MB से बड़ी है।', true);
+        resetPicker();
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = function (ev) {
+      reader.onload = async function (ev) {
         try {
           const imported = JSON.parse(ev.target.result);
-          if (Array.isArray(imported) && imported.length > 0) {
-            articles = imported;
-            saveArticlesToStorage();
-            renderAllViews();
-            closeModal('settings-modal');
-            showToast(`${imported.length} आर्टिकल्स सफलतापूर्वक Restore हो गए!`);
-          } else {
-            showToast('अमान्य बैकअप फाइल!', true);
+          if (!Array.isArray(imported) || imported.length < 1 || imported.length > 500) {
+            throw new Error('Backup में 1 से 500 articles होने चाहिए।');
           }
+          const seen = new Set();
+          const validated = imported.map((item) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Backup article format गलत है।');
+            const id = String(item.id || '');
+            const title = String(item.title || '').trim();
+            const content = String(item.content || '');
+            if (!/^[A-Za-z0-9_-]{1,120}$/.test(id) || seen.has(id) || !title || title.length > 300 || content.length > 500000) {
+              throw new Error('Backup में invalid या duplicate article मिला।');
+            }
+            seen.add(id);
+            const image = typeof item.image === 'string' && (/^https:\/\//i.test(item.image) || /^data:image\/(jpeg|png|webp);base64,/i.test(item.image)) ? item.image : '';
+            const links = Array.isArray(item.links) ? item.links.slice(0, 30).map(link => {
+              const url = String(link && link.url || '').trim();
+              const safeUrl = /^#article\/[A-Za-z0-9_-]{1,120}$/.test(url) ? url : safeExternalURL(url);
+              return { label: String(link && link.label || '').slice(0, 120), text: String(link && link.text || 'Open').slice(0, 80), url: safeUrl };
+            }).filter(link => link.label && link.url) : [];
+            return {
+              id, title, category: String(item.category || 'Bihar Update').slice(0, 80),
+              date: String(item.date || '').slice(0, 40), readTime: String(item.readTime || '3 Min Read').slice(0, 40),
+              summary: String(item.summary || '').slice(0, 2000), content,
+              image, featured: !!item.featured, links,
+              createdAt: Number.isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now()
+            };
+          });
+          const saved = await window.CloudSync.restoreArticlesBatch(validated);
+          if (!saved) throw new Error('Cloud restore असफल हुआ। मौजूदा वेबसाइट डेटा नहीं बदला गया।');
+          const merged = new Map(articles.map(article => [article.id, article]));
+          validated.forEach(article => merged.set(article.id, article));
+          articles = Array.from(merged.values());
+          saveArticlesToStorage();
+          renderAllViews();
+          if (activeArticleId) {
+            const current = articles.find(article => article.id === activeArticleId);
+            if (current) openArticle(activeArticleId, false);
+          }
+          closeModal('settings-modal');
+          showToast(`${validated.length} articles Cloud में restore/merge हो गए।`);
         } catch (err) {
-          showToast('फाइल पढ़ने में त्रुटि हुई।', true);
+          console.error('Backup restore failed:', err);
+          showToast(err.message || 'Backup file पढ़ने या restore करने में त्रुटि हुई।', true);
+        } finally {
+          resetPicker();
         }
+      };
+      reader.onerror = function () {
+        showToast('Backup file पढ़ी नहीं जा सकी।', true);
+        resetPicker();
       };
       reader.readAsText(file);
     }

@@ -1,0 +1,273 @@
+name: Validate website scripts
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [sarkari-setu-improvements-2026-12-12]
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check static SEO generator syntax
+        run: node --check scripts/generate-static-articles.mjs
+
+      - name: Smoke-test static SEO generator
+        run: |
+          cat > /tmp/sarkari-setu-articles-export.json <<'JSON'
+          {
+            "schemaVersion": 1,
+            "articles": [
+              {
+                "id": "ci-test-article",
+                "title": "CI SEO Generator Test",
+                "category": "Bihar Update",
+                "summary": "A test description for the static page generator.",
+                "content": "<h2>Test</h2><p onclick=alert(1)>Generated article body.</p><script>alert(1)</script><svg onload=alert(1)></svg><a href=javascript:alert(1)>unsafe</a>",
+                "links": [{"label":"Official","text":"Open","url":"https://example.gov.in/"}]
+              }
+            ]
+          }
+          JSON
+          node scripts/generate-static-articles.mjs /tmp/sarkari-setu-articles-export.json --out /tmp/sarkari-setu-generated --sitemap /tmp/sarkari-setu-sitemap.xml
+          test -s /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          grep -q 'application/ld+json' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -q '<script>alert(1)</script>' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -qi '<svg' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -qi 'onclick=' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -qi 'href=javascript:' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          grep -q 'https://ks4449589.github.io/articles/ci-seo-generator-test/' /tmp/sarkari-setu-sitemap.xml
+
+      - name: Extract inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class ScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.parts = []
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() != "script":
+                      return
+                  attrs = dict(attrs)
+                  script_type = attrs.get("type", "").lower()
+                  if "src" in attrs or script_type == "application/ld+json":
+                      self.current = None
+                      self.parts = []
+                      return
+                  if script_type not in ("", "text/javascript", "application/javascript", "module"):
+                      self.current = None
+                      self.parts = []
+                      return
+                  self.current = "module" if script_type == "module" else "classic"
+                  self.parts = []
+
+              def handle_data(self, data):
+                  if self.current:
+                      self.parts.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current:
+                      self.scripts.append((self.current, "".join(self.parts)))
+                      self.current = None
+                      self.parts = []
+
+          parser = ScriptExtractor()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          if not parser.scripts:
+              raise SystemExit("No inline JavaScript scripts found in index.html")
+
+          out = Path(".ci")
+          out.mkdir(exist_ok=True)
+          for i, (kind, source) in enumerate(parser.scripts):
+              extension = "mjs" if kind == "module" else "js"
+              (out / f"script-{i}.{extension}").write_text(source, encoding="utf-8")
+          print(f"Extracted {len(parser.scripts)} inline JavaScript script(s).")
+          PY
+
+      - name: Check backup and restore safeguards
+        run: |
+          grep -q "function exportBackupJSON()" index.html
+          grep -q "if (!isAdminLoggedIn())" index.html
+          grep -q "restoreArticlesBatch" index.html
+          grep -q "file.size > 5 \* 1024 \* 1024" index.html
+          grep -q "imported.length > 500" index.html
+          grep -q "Backup Restore के लिए Owner login" index.html
+          grep -q "safeExternalURL(url)" index.html
+          grep -q "let articlesCloudReady = false" index.html
+          grep -q "let configCloudReady = false" index.html
+          grep -q "if (!articlesCloudReady || !isOwner()) return false" index.html
+          grep -q "if (!configCloudReady || !isOwner()) return false" index.html
+          grep -q "const seenIds = new Set()" index.html
+          grep -Fq 'if (!/^[A-Za-z0-9_-]{1,120}$/.test(id)' index.html
+          grep -q "validArticles.length > 500" index.html
+          grep -q "if (!isOwner() || !articlesCloudReady || !articlesSnapshotEmpty) return" index.html
+          grep -q "async function saveAdCodes()" index.html
+          grep -q "Ad Settings सेव करने के लिए Owner login" index.html
+          grep -q "const saved = await window.CloudSync.saveSiteConfigToCloud" index.html
+          grep -q "if (!saved)" index.html
+          grep -q "isArticlesReady: function()" index.html
+          grep -q "window.CloudSync.isArticlesReady()" index.html
+          grep -q "Articles Cloud Sync का Live होना ज़रूरी है" index.html
+          grep -q "फिलहाल सुरक्षा जाँच पूरी होने तक कोई Ad Script वेबसाइट पर रन नहीं होगी" index.html
+          grep -q "if (!CATEGORIES.includes(category) || category === 'All')" index.html
+          grep -q "content.length > 500000" index.html
+          grep -q "summary.length > 2000" index.html
+          grep -q "links.length < 30" index.html
+          grep -q "escapeHTML((title || 'Sarkari Setu Update')" index.html
+          grep -q "Articles Cloud Sync Live होने तक नया आर्टिकल सेव/पब्लिश नहीं होगा" index.html
+          grep -q "Articles Cloud Sync Live नहीं है। Delete नहीं किया गया।" index.html
+
+      - name: Check all inline JavaScript syntax
+        run: |
+          for file in .ci/*.js .ci/*.mjs; do
+            [ -f "$file" ] || continue
+            echo "Checking $file"
+            node --check "$file"
+          done
+
+      - name: Validate SEO essentials and sitemap
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import xml.etree.ElementTree as ET
+
+          class SeoParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title_depth = 0
+                  self.title_text = []
+                  self.meta = set()
+                  self.canonical = False
+                  self.jsonld = []
+                  self.favicon = None
+                  self.capture_jsonld = False
+                  self.jsonld_parts = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag.lower() == "title":
+                      self.title_depth += 1
+                  if tag.lower() == "meta":
+                      if attrs.get("name") == "description" and attrs.get("content", "").strip():
+                          self.meta.add("description")
+                      if attrs.get("property") in ("og:title", "og:description") and attrs.get("content", "").strip():
+                          self.meta.add(attrs["property"])
+                  if tag.lower() == "link" and attrs.get("rel") == "canonical" and attrs.get("href", "").startswith("https://"):
+                      self.canonical = True
+                  if tag.lower() == "link" and attrs.get("rel") == "icon":
+                      self.favicon = attrs.get("href")
+                  if tag.lower() == "script" and attrs.get("type") == "application/ld+json":
+                      self.capture_jsonld = True
+                      self.jsonld_parts = []
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "title" and self.title_depth:
+                      self.title_depth -= 1
+                  if tag.lower() == "script" and self.capture_jsonld:
+                      self.jsonld.append("".join(self.jsonld_parts))
+                      self.capture_jsonld = False
+                      self.jsonld_parts = []
+
+              def handle_data(self, data):
+                  if self.title_depth:
+                      self.title_text.append(data)
+                  if self.capture_jsonld:
+                      self.jsonld_parts.append(data)
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          parser = SeoParser()
+          parser.feed(html)
+          if not "".join(parser.title_text).strip():
+              raise SystemExit("Missing page title")
+          required = {"description", "og:title", "og:description"}
+          missing = required - parser.meta
+          if missing:
+              raise SystemExit("Missing SEO metadata: " + ", ".join(sorted(missing)))
+          if not parser.canonical:
+              raise SystemExit("Missing HTTPS canonical URL")
+          if not parser.jsonld:
+              raise SystemExit("Missing JSON-LD structured data")
+          for structured_data in parser.jsonld:
+              try:
+                  import json
+                  json.loads(structured_data)
+              except Exception as exc:
+                  raise SystemExit("Invalid JSON-LD structured data: " + str(exc))
+          if not parser.favicon:
+              raise SystemExit("Missing favicon link")
+          favicon_path = Path(parser.favicon.lstrip("/"))
+          if not favicon_path.is_file():
+              raise SystemExit("Favicon file does not exist: " + str(favicon_path))
+          if favicon_path.suffix.lower() == ".svg":
+              favicon_text = favicon_path.read_text(encoding="utf-8")
+              if "<svg" not in favicon_text:
+                  raise SystemExit("Favicon SVG is invalid")
+
+          robots = Path("robots.txt").read_text(encoding="utf-8")
+          if "Sitemap:" not in robots or "sitemap.xml" not in robots:
+              raise SystemExit("robots.txt does not point to sitemap.xml")
+
+          sitemap = ET.parse("sitemap.xml")
+          root = sitemap.getroot()
+          ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = root.findall("sm:url/sm:loc", ns)
+          if not urls or not all((node.text or "").startswith("https://") for node in urls):
+              raise SystemExit("sitemap.xml has no valid HTTPS page URLs")
+
+          # Verify every built-in article has a real, crawlable static HTML page.
+          url_values = [(node.text or "").strip() for node in urls]
+          if len(url_values) != len(set(url_values)):
+              raise SystemExit("sitemap.xml contains duplicate URLs")
+          article_paths = {
+              "art-rtps-bihar": "articles/bihar-jati-aay-niwas-online-apply-2026/index.html",
+              "art-ayushman-card": "articles/ayushman-card-download-online-apply-2026/index.html",
+              "art-bihar-scholarship": "articles/bihar-board-scholarship-2026/index.html",
+              "art-pm-kisan": "articles/pm-kisan-samman-nidhi-ekyc/index.html",
+              "art-pan-card": "articles/pan-card-correction-online-2026/index.html",
+              "art-bssc-admit": "articles/bssc-inter-level-admit-card-2026/index.html",
+          }
+          for article_id, page_path in article_paths.items():
+              page = Path(page_path)
+              if not page.is_file():
+                  raise SystemExit("Missing static article page: " + page_path)
+              content = page.read_text(encoding="utf-8")
+              if '<meta name="description"' not in content or 'rel="canonical"' not in content or 'application/ld+json' not in content:
+                  raise SystemExit("Missing SEO metadata or Article JSON-LD: " + page_path)
+              if article_id not in content:
+                  # Article ID is included in its path mapping rather than rendered HTML; verify page title instead.
+                  if "<title>" not in content or "</title>" not in content:
+                      raise SystemExit("Missing page title: " + page_path)
+              expected_url = "https://ks4449589.github.io/" + page_path.rsplit("/", 1)[0] + "/"
+              if expected_url not in url_values:
+                  raise SystemExit("Missing static article URL in sitemap: " + expected_url)
+
+          # Confirm query-string article routing, legacy hash routing, and browser history support.
+          homepage = Path("index.html").read_text(encoding="utf-8")
+          route_checks = (
+              "new URLSearchParams(window.location.search).get('article')",
+              "hash.startsWith('#article/')",
+              "window.addEventListener('popstate', handleHashRoute)",
+              "setCanonicalUrl(articleUrl)",
+          )
+          missing_routes = [check for check in route_checks if check not in homepage]
+          if missing_routes:
+              raise SystemExit("Missing article routing/SEO support: " + ", ".join(missing_routes))
+
+          print("SEO essentials, six static article pages, legacy routing, robots.txt, and sitemap.xml validated.")
+          PY
