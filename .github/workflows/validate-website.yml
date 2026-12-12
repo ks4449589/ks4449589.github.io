@@ -32,7 +32,7 @@ jobs:
                 "title": "CI SEO Generator Test",
                 "category": "Bihar Update",
                 "summary": "A test description for the static page generator.",
-                "content": "<h2>Test</h2><p>Generated article body.</p><script>alert(1)</script>",
+                "content": "<h2>Test</h2><p onclick=alert(1)>Generated article body.</p><script>alert(1)</script><svg onload=alert(1)></svg><a href=javascript:alert(1)>unsafe</a>",
                 "links": [{"label":"Official","text":"Open","url":"https://example.gov.in/"}]
               }
             ]
@@ -42,6 +42,9 @@ jobs:
           test -s /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
           grep -q 'application/ld+json' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
           ! grep -q '<script>alert(1)</script>' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -qi '<svg' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -qi 'onclick=' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -qi 'href=javascript:' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
           grep -q 'https://ks4449589.github.io/articles/ci-seo-generator-test/' /tmp/sarkari-setu-sitemap.xml
 
       - name: Extract inline JavaScript
