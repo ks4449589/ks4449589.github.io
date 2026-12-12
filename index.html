@@ -917,6 +917,30 @@
     let ownerSignedIn = false;
     let articlesUnsubscribe = null;
     let configUnsubscribe = null;
+    let articlesSnapshotEmpty = false;
+    let seedInProgress = false;
+    let seedCompleted = false;
+
+    async function seedLocalArticlesIfCloudEmpty() {
+      if (!cloudReady || !ownerSignedIn || !articlesSnapshotEmpty || seedInProgress || seedCompleted) return;
+      if (typeof window.getSeedArticles !== 'function') return;
+      const localArticles = window.getSeedArticles();
+      if (!Array.isArray(localArticles) || localArticles.length === 0) return;
+      seedInProgress = true;
+      try {
+        for (const article of localArticles) {
+          if (!article || typeof article.id !== 'string' || !article.id.trim()) continue;
+          await setDoc(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() });
+        }
+        seedCompleted = true;
+        console.info('Sarkari Setu: local articles migrated to Firestore.');
+      } catch (err) {
+        console.error('Initial article migration failed:', err);
+        updateCloudBadge(false, '🟡 Article migration failed');
+      } finally {
+        seedInProgress = false;
+      }
+    }
 
     function updateCloudBadge(isLive, text) {
       const badge = document.getElementById('cloud-status-badge');
@@ -975,13 +999,18 @@
       ownerSignedIn = !!user && user.uid === OWNER_UID;
       window.SarkariSetuOwnerUid = ownerSignedIn ? user.uid : null;
       if (typeof window.onOwnerAuthChanged === 'function') window.onOwnerAuthChanged(ownerSignedIn);
+      if (ownerSignedIn) seedLocalArticlesIfCloudEmpty();
     });
 
     const colRef = collection(db, ...COLLECTION_PATH);
     articlesUnsubscribe = onSnapshot(colRef, (snapshot) => {
       cloudReady = true;
       updateCloudBadge(true, '🟢 Cloud Live');
-      if (snapshot.empty) return;
+      articlesSnapshotEmpty = snapshot.empty;
+      if (snapshot.empty) {
+        seedLocalArticlesIfCloudEmpty();
+        return;
+      }
       const cloudArticles = [];
       snapshot.forEach((docSnap) => cloudArticles.push(docSnap.data()));
       cloudArticles.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
