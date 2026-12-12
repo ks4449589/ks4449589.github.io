@@ -23,4 +23,5 @@ The generator keeps the six built-in article URLs stable, creates readable slugs
 - This is a manual export-and-publish workflow, not automatic Firestore-to-GitHub publishing. GitHub Pages cannot create static files directly from browser-side Firestore data.
 - Do not commit passwords, Firebase service-account keys, private tokens, or other secrets. The export is intended for public article content only.
 - Review dates, eligibility, deadlines, fees, and official links before publishing. SEO metadata does not verify factual accuracy or guarantee Google indexing.
+- The generator strips scriptable/embedded elements, inline event handlers, inline styles, and dangerous URL schemes from exported article markup. Still review every generated page before publishing.
 - Generated HTML removes script-like elements and inline event handlers from article content. Still review exported posts before publishing.
