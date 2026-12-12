@@ -92,7 +92,7 @@ jobs:
                   self.title_text = []
                   self.meta = set()
                   self.canonical = False
-                      self.jsonld = []
+                  self.jsonld = []
                   self.favicon = None
                   self.capture_jsonld = False
                   self.jsonld_parts = []
