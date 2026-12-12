@@ -1353,15 +1353,21 @@
       openModal('settings-modal');
     }
 
-    function saveSocialLinks() {
+    async function saveSocialLinks() {
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('पहले Owner account से लॉगिन करें।', true);
+        return;
+      }
       const waLink = document.getElementById('social-input-wa').value.trim();
       const tgLink = document.getElementById('social-input-tg').value.trim();
+      const saved = await window.CloudSync.saveSiteConfigToCloud({ waLink, tgLink });
+      if (!saved) {
+        showToast('Cloud पर सेव नहीं हुआ। कृपया Owner login और Firestore Rules जाँचें।', true);
+        return;
+      }
       localStorage.setItem(STORAGE_SOCIAL_KEY, JSON.stringify({ wa: waLink, tg: tgLink }));
       loadSavedSocialLinks();
-      if (window.CloudSync) {
-        window.CloudSync.saveSiteConfigToCloud({ waLink, tgLink });
-      }
-      showToast('WhatsApp और Telegram Channel लिंक सेव होकर Live हो गया है!');
+      showToast('WhatsApp और Telegram लिंक Cloud पर सेव हो गए हैं!');
     }
 
     function loadSavedSocialLinks() {
@@ -2072,9 +2078,16 @@
       reader.readAsDataURL(file);
     }
 
-    function saveArticle(e) {
+    async function saveArticle(e) {
       e.preventDefault();
-      if (!isAdminLoggedIn()) return;
+      if (!isAdminLoggedIn()) {
+        showToast('Owner login आवश्यक है।', true);
+        return;
+      }
+      if (!window.CloudSync) {
+        showToast('Firebase अभी लोड नहीं हुआ। दोबारा कोशिश करें।', true);
+        return;
+      }
 
       const editId = document.getElementById('edit-article-id').value.trim();
       const title = document.getElementById('art-title').value.trim();
@@ -2089,73 +2102,70 @@
         const label = row.querySelector('.link-label').value.trim();
         const text = row.querySelector('.link-text').value.trim() || 'Click Here';
         const url = row.querySelector('.link-url').value.trim();
-        if (label && url) {
-          links.push({ label, text, url });
-        }
+        if (label && url) links.push({ label, text, url });
       });
 
       const finalImage = customImage || generateBannerSVG(title, category);
-      const wordCount = content.replace(/<[^>]*>/g, '').split(/\s+/).length;
+      const wordCount = content.replace(/<[^>]*>/g, '').split(/\\s+/).length;
       const readTime = Math.max(1, Math.ceil(wordCount / 180)) + ' Min Read';
 
       if (editId) {
         const idx = articles.findIndex(a => a.id === editId);
-        if (idx !== -1) {
-          const updatedObj = {
-            ...articles[idx],
-            title,
-            category,
-            image: finalImage,
-            summary,
-            content,
-            featured,
-            links,
-            readTime
-          };
-          articles[idx] = updatedObj;
-          saveArticlesToStorage();
-          if (window.CloudSync) window.CloudSync.saveArticleToCloud(updatedObj);
-          closeModal('editor-modal');
-          renderAllViews();
-          if (activeArticleId === editId) openArticle(editId, false);
-          showToast('आर्टिकल सफलतापूर्वक अपडेट व Cloud पर लाइव हो गया!');
+        if (idx === -1) return;
+        const previous = articles[idx];
+        const updatedObj = {
+          ...previous, title, category, image: finalImage, summary, content,
+          featured, links, readTime
+        };
+        const saved = await window.CloudSync.saveArticleToCloud(updatedObj);
+        if (!saved) {
+          showToast('आर्टिकल Cloud पर सेव नहीं हुआ। कोई बदलाव लागू नहीं किया गया।', true);
+          return;
         }
+        articles[idx] = updatedObj;
+        saveArticlesToStorage();
+        closeModal('editor-modal');
+        renderAllViews();
+        if (activeArticleId === editId) openArticle(editId, false);
+        showToast('आर्टिकल सफलतापूर्वक अपडेट होकर Cloud पर लाइव हो गया!');
       } else {
         const now = new Date();
         const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
         const newArticle = {
-          id: 'art-' + Date.now(),
-          createdAt: Date.now(),
-          title,
-          category,
-          date: dateStr,
-          readTime,
-          featured,
-          image: finalImage,
-          summary,
-          content,
-          links
+          id: 'art-' + Date.now(), createdAt: Date.now(), title, category, date: dateStr,
+          readTime, featured, image: finalImage, summary, content, links
         };
+        const saved = await window.CloudSync.saveArticleToCloud(newArticle);
+        if (!saved) {
+          showToast('आर्टिकल Cloud पर पब्लिश नहीं हुआ। कृपया दोबारा कोशिश करें।', true);
+          return;
+        }
         articles.unshift(newArticle);
         saveArticlesToStorage();
-        if (window.CloudSync) window.CloudSync.saveArticleToCloud(newArticle);
         closeModal('editor-modal');
         renderAllViews();
         openArticle(newArticle.id, true);
-        showToast('नया आर्टिकल पब्लिश होकर सभी Viewers के लिए लाइव हो गया!');
+        showToast('नया आर्टिकल सभी Viewers के लिए लाइव हो गया!');
       }
     }
 
-    function deleteArticle(id) {
-      if (!isAdminLoggedIn()) return;
+    async function deleteArticle(id) {
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('Owner login आवश्यक है।', true);
+        return;
+      }
+      const existing = articles.find(a => a.id === id);
+      if (!existing) return;
+      const deleted = await window.CloudSync.deleteArticleFromCloud(id);
+      if (!deleted) {
+        showToast('Cloud से आर्टिकल डिलीट नहीं हुआ।', true);
+        return;
+      }
       articles = articles.filter(a => a.id !== id);
       saveArticlesToStorage();
-      if (window.CloudSync) window.CloudSync.deleteArticleFromCloud(id);
       renderAllViews();
-      if (activeArticleId === id) {
-        navigateHome();
-      }
-      showToast('आर्टिकल Cloud व वेबसाइट से डिलीट कर दिया गया है।');
+      if (activeArticleId === id) navigateHome();
+      showToast('आर्टिकल Cloud और वेबसाइट से डिलीट हो गया।');
     }
 
     // ==================== LEGAL PAGES (WITH FOUNDER PROFILE) ====================
