@@ -39,10 +39,10 @@ jobs:
           }
           JSON
           node scripts/generate-static-articles.mjs /tmp/sarkari-setu-articles-export.json --out /tmp/sarkari-setu-generated --sitemap /tmp/sarkari-setu-sitemap.xml
-          test -s /tmp/sarkari-setu-generated/ci-test-article/index.html
-          grep -q 'application/ld+json' /tmp/sarkari-setu-generated/ci-test-article/index.html
-          ! grep -q '<script>alert(1)</script>' /tmp/sarkari-setu-generated/ci-test-article/index.html
-          grep -q 'https://ks4449589.github.io/articles/ci-test-article/' /tmp/sarkari-setu-sitemap.xml
+          test -s /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          grep -q 'application/ld+json' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          ! grep -q '<script>alert(1)</script>' /tmp/sarkari-setu-generated/ci-seo-generator-test/index.html
+          grep -q 'https://ks4449589.github.io/articles/ci-seo-generator-test/' /tmp/sarkari-setu-sitemap.xml
 
       - name: Extract inline JavaScript
         run: |
