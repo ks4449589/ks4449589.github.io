@@ -892,6 +892,7 @@
       collection,
       doc,
       setDoc,
+      writeBatch,
       deleteDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -928,10 +929,15 @@
       if (!Array.isArray(localArticles) || localArticles.length === 0) return;
       seedInProgress = true;
       try {
+        const batch = writeBatch(db);
+        let validCount = 0;
         for (const article of localArticles) {
           if (!article || typeof article.id !== 'string' || !article.id.trim()) continue;
-          await setDoc(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() });
+          batch.set(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() });
+          validCount++;
         }
+        if (validCount > 500) throw new Error('Firestore batch limit exceeded; split migration required.');
+        if (validCount > 0) await batch.commit();
         seedCompleted = true;
         console.info('Sarkari Setu: local articles migrated to Firestore.');
       } catch (err) {
