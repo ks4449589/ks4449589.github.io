@@ -112,6 +112,10 @@ jobs:
           grep -q "let configCloudReady = false" index.html
           grep -q "if (!articlesCloudReady || !isOwner()) return false" index.html
           grep -q "if (!configCloudReady || !isOwner()) return false" index.html
+          grep -q "const seenIds = new Set()" index.html
+          grep -q '^[[:space:]]*if (!/\^\[A-Za-z0-9_-' index.html
+          grep -q "validArticles.length > 500" index.html
+          grep -q "if (!isOwner() || !articlesCloudReady || !articlesSnapshotEmpty) return" index.html
 
       - name: Check all inline JavaScript syntax
         run: |
