@@ -7,6 +7,25 @@
   <meta name="author" content="Karan Singh Rajput" />
   <meta name="description" content="सरकारी सेतु (Sarkari Setu) - Founder: Karan Singh Rajput। बिहार व भारत की सभी सरकारी योजनाओं, ऑनलाइन फॉर्म, एडमिट कार्ड, रिजल्ट और छात्रवृत्ति की सबसे तेज़ हिंदी अपडेट वेबसाइट।" />
   <meta name="keywords" content="Sarkari Setu, सरकारी सेतु, Karan Singh Rajput, Sarkari Yojana, Bihar Update, Online Form, Admit Card, Result" />
+  <link rel="canonical" href="https://ks4449589.github.io/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="सरकारी सेतु" />
+  <meta property="og:title" content="सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म" />
+  <meta property="og:description" content="बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट, छात्रवृत्ति और ऑनलाइन सेवाओं की हिंदी जानकारी।" />
+  <meta property="og:url" content="https://ks4449589.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "सरकारी सेतु",
+    "alternateName": "Sarkari Setu",
+    "url": "https://ks4449589.github.io/",
+    "inLanguage": "hi-IN",
+    "description": "बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट और ऑनलाइन सेवाओं की हिंदी जानकारी।"
+  }
+  </script>
   <title>सरकारी सेतु (Sarkari Setu) - Sarkari Yojana, Bihar Update, Online Form & Jobs</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1451,16 +1470,14 @@
       showToast('Ad कोड सेव होकर Run हो गया है!');
     }
 
+    // Ads are temporarily paused while intrusive popup sources are reviewed.
+    // Saved ad snippets remain stored and are NOT deleted; re-enable only after review.
     function loadSavedAds() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_ADS_KEY) || '{}');
-        if (saved.top) {
-          injectExecutableAdCode('ad-code-top', saved.top, 'top');
-        }
-        if (saved.article) {
-          injectExecutableAdCode('ad-code-article', saved.article, 'article');
-        }
-      } catch (e) {}
+      const top = document.getElementById('ad-code-top');
+      const article = document.getElementById('ad-code-article');
+      if (top) top.replaceChildren();
+      if (article) article.replaceChildren();
+      return;
     }
 
     // ==================== NAVIGATION & ROUTING ====================
