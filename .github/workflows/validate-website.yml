@@ -124,6 +124,13 @@ jobs:
           grep -q "window.CloudSync.isArticlesReady()" index.html
           grep -q "Articles Cloud Sync का Live होना ज़रूरी है" index.html
           grep -q "फिलहाल सुरक्षा जाँच पूरी होने तक कोई Ad Script वेबसाइट पर रन नहीं होगी" index.html
+          grep -q "if (!CATEGORIES.includes(category) || category === 'All')" index.html
+          grep -q "content.length > 500000" index.html
+          grep -q "summary.length > 2000" index.html
+          grep -q "links.length < 30" index.html
+          grep -q "escapeHTML((title || 'Sarkari Setu Update')" index.html
+          grep -q "Articles Cloud Sync Live होने तक नया आर्टिकल सेव/पब्लिश नहीं होगा" index.html
+          grep -q "Articles Cloud Sync Live नहीं है। Delete नहीं किया गया।" index.html
 
       - name: Check all inline JavaScript syntax
         run: |
