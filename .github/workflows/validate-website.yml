@@ -18,6 +18,32 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check static SEO generator syntax
+        run: node --check scripts/generate-static-articles.mjs
+
+      - name: Smoke-test static SEO generator
+        run: |
+          cat > /tmp/sarkari-setu-articles-export.json <<'JSON'
+          {
+            "schemaVersion": 1,
+            "articles": [
+              {
+                "id": "ci-test-article",
+                "title": "CI SEO Generator Test",
+                "category": "Bihar Update",
+                "summary": "A test description for the static page generator.",
+                "content": "<h2>Test</h2><p>Generated article body.</p><script>alert(1)</script>",
+                "links": [{"label":"Official","text":"Open","url":"https://example.gov.in/"}]
+              }
+            ]
+          }
+          JSON
+          node scripts/generate-static-articles.mjs /tmp/sarkari-setu-articles-export.json --out /tmp/sarkari-setu-generated --sitemap /tmp/sarkari-setu-sitemap.xml
+          test -s /tmp/sarkari-setu-generated/ci-test-article/index.html
+          grep -q 'application/ld+json' /tmp/sarkari-setu-generated/ci-test-article/index.html
+          ! grep -q '<script>alert(1)</script>' /tmp/sarkari-setu-generated/ci-test-article/index.html
+          grep -q 'https://ks4449589.github.io/articles/ci-test-article/' /tmp/sarkari-setu-sitemap.xml
+
       - name: Extract inline JavaScript
         run: |
           python3 - <<'PY'
