@@ -1288,7 +1288,7 @@
 
     window.applyCloudSiteConfig = function (cfg) {
       if (!cfg) return;
-      if (cfg.waLink || cfg.tgLink) {
+      if (cfg.waLink !== undefined || cfg.tgLink !== undefined) {
         localStorage.setItem(STORAGE_SOCIAL_KEY, JSON.stringify({ wa: cfg.waLink || '', tg: cfg.tgLink || '' }));
         loadSavedSocialLinks();
       }
