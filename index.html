@@ -1387,13 +1387,30 @@
       openModal('settings-modal');
     }
 
+    function normalizeSocialUrl(value) {
+      if (typeof value !== 'string' || !value.trim()) return '';
+      try {
+        const parsed = new URL(value.trim());
+        if (parsed.protocol !== 'https:') return null;
+        return parsed.href;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function saveSocialLinks() {
       if (!isAdminLoggedIn() || !window.CloudSync) {
         showToast('पहले Owner account से लॉगिन करें।', true);
         return;
       }
-      const waLink = document.getElementById('social-input-wa').value.trim();
-      const tgLink = document.getElementById('social-input-tg').value.trim();
+      const waInput = document.getElementById('social-input-wa').value.trim();
+      const tgInput = document.getElementById('social-input-tg').value.trim();
+      const waLink = normalizeSocialUrl(waInput);
+      const tgLink = normalizeSocialUrl(tgInput);
+      if (waLink === null || tgLink === null) {
+        showToast('कृपया WhatsApp और Telegram के लिए सही HTTPS लिंक डालें।', true);
+        return;
+      }
       const saved = await window.CloudSync.saveSiteConfigToCloud({ waLink, tgLink });
       if (!saved) {
         showToast('Cloud पर सेव नहीं हुआ। कृपया Owner login और Firestore Rules जाँचें।', true);
@@ -1410,15 +1427,17 @@
         const waBtns = [document.getElementById('whatsapp-join-btn'), document.getElementById('reader-wa-btn')];
         const tgBtns = [document.getElementById('telegram-join-btn'), document.getElementById('reader-tg-btn')];
 
+        const safeWa = normalizeSocialUrl(saved.wa);
+        const safeTg = normalizeSocialUrl(saved.tg);
         waBtns.forEach(btn => {
           if (!btn) return;
-          btn.href = saved.wa || '#';
-          btn.dataset.configured = saved.wa ? 'true' : 'false';
+          btn.href = safeWa || '#';
+          btn.dataset.configured = safeWa ? 'true' : 'false';
         });
         tgBtns.forEach(btn => {
           if (!btn) return;
-          btn.href = saved.tg || '#';
-          btn.dataset.configured = saved.tg ? 'true' : 'false';
+          btn.href = safeTg || '#';
+          btn.dataset.configured = safeTg ? 'true' : 'false';
         });
       } catch (e) {}
     }
