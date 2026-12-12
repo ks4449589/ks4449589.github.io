@@ -192,7 +192,7 @@ jobs:
           # Confirm query-string article routing, legacy hash routing, and browser history support.
           homepage = Path("index.html").read_text(encoding="utf-8")
           route_checks = (
-              'new URLSearchParams(window.location.search).get("article")',
+              "new URLSearchParams(window.location.search).get('article')",
               "hash.startsWith('#article/')",
               "window.addEventListener('popstate', handleHashRoute)",
               "setCanonicalUrl(articleUrl)",
