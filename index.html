@@ -1516,6 +1516,19 @@
     }
 
     // ==================== NAVIGATION & ROUTING ====================
+    const STATIC_ARTICLE_PATHS = {
+      'art-rtps-bihar': '/articles/bihar-jati-aay-niwas-online-apply-2026/',
+      'art-ayushman-card': '/articles/ayushman-card-download-online-apply-2026/',
+      'art-bihar-scholarship': '/articles/bihar-board-scholarship-2026/',
+      'art-pm-kisan': '/articles/pm-kisan-samman-nidhi-ekyc/',
+      'art-pan-card': '/articles/pan-card-correction-online-2026/',
+      'art-bssc-admit': '/articles/bssc-inter-level-admit-card-2026/'
+    };
+
+    function getArticlePublicUrl(articleId) {
+      return STATIC_ARTICLE_PATHS[articleId] || ('/?article=' + encodeURIComponent(articleId));
+    }
+
     function handleHashRoute() {
       const queryArticleId = new URLSearchParams(window.location.search).get('article');
       if (queryArticleId) {
@@ -1626,7 +1639,7 @@
       const ticker = document.getElementById('breaking-ticker');
       const featuredPosts = articles.slice(0, 6);
       const itemsHtml = featuredPosts.map(art => `
-        <button onclick="openArticle('${art.id}')" class="inline-flex items-center gap-2 hover:text-red-600 transition whitespace-nowrap">
+        <button onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="inline-flex items-center gap-2 hover:text-red-600 transition whitespace-nowrap">
           <span class="text-red-600 font-extrabold">●</span>
           <span>${escapeHTML(art.title)}</span>
         </button>
@@ -1749,7 +1762,7 @@
 
       grid.innerHTML = filtered.map(art => `
         <article class="bg-white rounded-2xl overflow-hidden shadow-xs border border-slate-200 hover:shadow-md transition flex flex-col justify-between group">
-          <div onclick="openArticle('${art.id}')" class="cursor-pointer">
+          <div onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="cursor-pointer">
             <div class="relative aspect-video bg-slate-100 overflow-hidden">
               <img src="${art.image}" alt="${escapeHTML(art.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute top-2.5 left-2.5 bg-blue-800/95 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">
@@ -1772,7 +1785,7 @@
           </div>
 
           <div class="px-4 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button onclick="openArticle('${art.id}')" class="text-xs font-extrabold text-blue-700 hover:text-red-600 transition">
+            <button onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="text-xs font-extrabold text-blue-700 hover:text-red-600 transition">
               पूरा पढ़ें »
             </button>
 
@@ -1796,7 +1809,7 @@
     function renderSidebarWidgets() {
       const quickContainer = document.getElementById('sidebar-quick-links');
       quickContainer.innerHTML = articles.slice(0, 6).map(art => `
-        <button onclick="openArticle('${art.id}')" class="w-full text-left px-4 py-3 hover:bg-blue-50/70 transition flex items-start gap-2.5 group">
+        <button onclick="window.location.href=getArticlePublicUrl('${art.id}')" class="w-full text-left px-4 py-3 hover:bg-blue-50/70 transition flex items-start gap-2.5 group">
           <span class="text-red-600 font-extrabold mt-0.5">➤</span>
           <span class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-700 line-clamp-2 leading-snug">
             ${escapeHTML(art.title)}
@@ -1932,7 +1945,7 @@
           e.preventDefault();
           const targetId = linkEl.getAttribute('data-article-id');
           if (targetId) {
-            openArticle(targetId, true);
+            window.location.href = getArticlePublicUrl(targetId);
           }
         });
       });
@@ -1982,7 +1995,7 @@
 
       const related = articles.filter(a => a.id !== art.id).slice(0, 4);
       document.getElementById('related-articles-grid').innerHTML = related.map(rel => `
-        <div onclick="openArticle('${rel.id}')" class="cursor-pointer bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3 transition">
+        <div onclick="window.location.href=getArticlePublicUrl('${rel.id}')" class="cursor-pointer bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3 transition">
           <img src="${rel.image}" alt="" class="w-20 h-14 rounded-lg object-cover shrink-0" />
           <div>
             <span class="text-[10px] font-bold text-blue-700 uppercase">${escapeHTML(rel.category)}</span>
