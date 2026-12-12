@@ -92,7 +92,10 @@ jobs:
                   self.title_text = []
                   self.meta = set()
                   self.canonical = False
-                  self.jsonld = False
+                  self.jsonld = []
+              self.favicon = None
+              self.capture_jsonld = False
+              self.jsonld_parts = []
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
@@ -105,16 +108,25 @@ jobs:
                           self.meta.add(attrs["property"])
                   if tag.lower() == "link" and attrs.get("rel") == "canonical" and attrs.get("href", "").startswith("https://"):
                       self.canonical = True
+                  if tag.lower() == "link" and attrs.get("rel") == "icon":
+                      self.favicon = attrs.get("href")
                   if tag.lower() == "script" and attrs.get("type") == "application/ld+json":
-                      self.jsonld = True
+                      self.capture_jsonld = True
+                      self.jsonld_parts = []
 
               def handle_endtag(self, tag):
                   if tag.lower() == "title" and self.title_depth:
                       self.title_depth -= 1
+                  if tag.lower() == "script" and self.capture_jsonld:
+                      self.jsonld.append("".join(self.jsonld_parts))
+                      self.capture_jsonld = False
+                      self.jsonld_parts = []
 
               def handle_data(self, data):
                   if self.title_depth:
                       self.title_text.append(data)
+                  if self.capture_jsonld:
+                      self.jsonld_parts.append(data)
 
           html = Path("index.html").read_text(encoding="utf-8")
           parser = SeoParser()
@@ -129,6 +141,21 @@ jobs:
               raise SystemExit("Missing HTTPS canonical URL")
           if not parser.jsonld:
               raise SystemExit("Missing JSON-LD structured data")
+          for structured_data in parser.jsonld:
+              try:
+                  import json
+                  json.loads(structured_data)
+              except Exception as exc:
+                  raise SystemExit("Invalid JSON-LD structured data: " + str(exc))
+          if not parser.favicon:
+              raise SystemExit("Missing favicon link")
+          favicon_path = Path(parser.favicon.lstrip("/"))
+          if not favicon_path.is_file():
+              raise SystemExit("Favicon file does not exist: " + str(favicon_path))
+          if favicon_path.suffix.lower() == ".svg":
+              favicon_text = favicon_path.read_text(encoding="utf-8")
+              if "<svg" not in favicon_text:
+                  raise SystemExit("Favicon SVG is invalid")
 
           robots = Path("robots.txt").read_text(encoding="utf-8")
           if "Sitemap:" not in robots or "sitemap.xml" not in robots:
