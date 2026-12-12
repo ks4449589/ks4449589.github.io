@@ -116,6 +116,10 @@ jobs:
           grep -Fq 'if (!/^[A-Za-z0-9_-]{1,120}$/.test(id)' index.html
           grep -q "validArticles.length > 500" index.html
           grep -q "if (!isOwner() || !articlesCloudReady || !articlesSnapshotEmpty) return" index.html
+          grep -q "async function saveAdCodes()" index.html
+          grep -q "Ad Settings सेव करने के लिए Owner login" index.html
+          grep -q "const saved = await window.CloudSync.saveSiteConfigToCloud" index.html
+          grep -q "if (!saved)" index.html
 
       - name: Check all inline JavaScript syntax
         run: |
