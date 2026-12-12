@@ -1002,6 +1002,15 @@
         if (!cloudReady || !isOwner()) return false;
         try { await setDoc(doc(db, ...CONFIG_DOC_PATH), configObj, { merge: true }); return true; }
         catch (err) { console.error('Config cloud save error:', err); return false; }
+      },
+      restoreArticlesBatch: async function(articleList) {
+        if (!cloudReady || !isOwner() || !Array.isArray(articleList) || articleList.length < 1 || articleList.length > 500) return false;
+        try {
+          const batch = writeBatch(db);
+          articleList.forEach(article => batch.set(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() }));
+          await batch.commit();
+          return true;
+        } catch (err) { console.error('Backup restore cloud error:', err); return false; }
       }
     };
 
@@ -2502,36 +2511,96 @@
 
     // ==================== BACKUP & RESTORE ====================
     function exportBackupJSON() {
-      const dataStr = JSON.stringify(articles, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sarkari-setu-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('बैकअप फाइल डाउनलोड हो गई है!');
+      if (!isAdminLoggedIn()) {
+        showToast('Backup डाउनलोड करने के लिए Owner login ज़रूरी है।', true);
+        return;
+      }
+      try {
+        const dataStr = JSON.stringify(articles, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sarkari-setu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Backup डाउनलोड हो गया।');
+      } catch (err) {
+        console.error('Backup export failed:', err);
+        showToast('Backup डाउनलोड नहीं हो पाया।', true);
+      }
     }
 
-    function importBackupJSON(e) {
-      const file = e.target.files[0];
+    async function importBackupJSON(e) {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const resetPicker = () => { e.target.value = ''; };
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('Backup Restore के लिए Owner login और Cloud connection ज़रूरी है।', true);
+        resetPicker();
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Backup file 5 MB से बड़ी है।', true);
+        resetPicker();
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = function (ev) {
+      reader.onload = async function (ev) {
         try {
           const imported = JSON.parse(ev.target.result);
-          if (Array.isArray(imported) && imported.length > 0) {
-            articles = imported;
-            saveArticlesToStorage();
-            renderAllViews();
-            closeModal('settings-modal');
-            showToast(`${imported.length} आर्टिकल्स सफलतापूर्वक Restore हो गए!`);
-          } else {
-            showToast('अमान्य बैकअप फाइल!', true);
+          if (!Array.isArray(imported) || imported.length < 1 || imported.length > 500) {
+            throw new Error('Backup में 1 से 500 articles होने चाहिए।');
           }
+          const seen = new Set();
+          const validated = imported.map((item) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Backup article format गलत है।');
+            const id = String(item.id || '');
+            const title = String(item.title || '').trim();
+            const content = String(item.content || '');
+            if (!/^[A-Za-z0-9_-]{1,120}$/.test(id) || seen.has(id) || !title || title.length > 300 || content.length > 500000) {
+              throw new Error('Backup में invalid या duplicate article मिला।');
+            }
+            seen.add(id);
+            const image = typeof item.image === 'string' && (/^https:\/\//i.test(item.image) || /^data:image\/(jpeg|png|webp);base64,/i.test(item.image)) ? item.image : '';
+            const links = Array.isArray(item.links) ? item.links.slice(0, 30).map(link => {
+              const url = String(link && link.url || '').trim();
+              const safeUrl = /^#article\/[A-Za-z0-9_-]{1,120}$/.test(url) ? url : safeExternalURL(url);
+              return { label: String(link && link.label || '').slice(0, 120), text: String(link && link.text || 'Open').slice(0, 80), url: safeUrl };
+            }).filter(link => link.label && link.url) : [];
+            return {
+              id, title, category: String(item.category || 'Bihar Update').slice(0, 80),
+              date: String(item.date || '').slice(0, 40), readTime: String(item.readTime || '3 Min Read').slice(0, 40),
+              summary: String(item.summary || '').slice(0, 2000), content,
+              image, featured: !!item.featured, links,
+              createdAt: Number.isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now()
+            };
+          });
+          const saved = await window.CloudSync.restoreArticlesBatch(validated);
+          if (!saved) throw new Error('Cloud restore असफल हुआ। मौजूदा वेबसाइट डेटा नहीं बदला गया।');
+          const merged = new Map(articles.map(article => [article.id, article]));
+          validated.forEach(article => merged.set(article.id, article));
+          articles = Array.from(merged.values());
+          saveArticlesToStorage();
+          renderAllViews();
+          if (activeArticleId) {
+            const current = articles.find(article => article.id === activeArticleId);
+            if (current) openArticle(activeArticleId, false);
+          }
+          closeModal('settings-modal');
+          showToast(`${validated.length} articles Cloud में restore/merge हो गए।`);
         } catch (err) {
-          showToast('फाइल पढ़ने में त्रुटि हुई।', true);
+          console.error('Backup restore failed:', err);
+          showToast(err.message || 'Backup file पढ़ने या restore करने में त्रुटि हुई।', true);
+        } finally {
+          resetPicker();
         }
+      };
+      reader.onerror = function () {
+        showToast('Backup file पढ़ी नहीं जा सकी।', true);
+        resetPicker();
       };
       reader.readAsText(file);
     }
