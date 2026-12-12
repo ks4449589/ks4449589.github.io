@@ -99,6 +99,16 @@ jobs:
           print(f"Extracted {len(parser.scripts)} inline JavaScript script(s).")
           PY
 
+      - name: Check backup and restore safeguards
+        run: |
+          grep -q "function exportBackupJSON()" index.html
+          grep -q "if (!isAdminLoggedIn())" index.html
+          grep -q "restoreArticlesBatch" index.html
+          grep -q "file.size > 5 \* 1024 \* 1024" index.html
+          grep -q "imported.length > 500" index.html
+          grep -q "Backup Restore के लिए Owner login" index.html
+          grep -q "safeExternalURL(url)" index.html
+
       - name: Check all inline JavaScript syntax
         run: |
           for file in .ci/*.js .ci/*.mjs; do
