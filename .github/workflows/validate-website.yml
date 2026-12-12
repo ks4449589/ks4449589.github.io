@@ -72,7 +72,8 @@ jobs:
 
       - name: Check all inline JavaScript syntax
         run: |
-          find .ci -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 | while IFS= read -r -d '' file; do
+          for file in .ci/*.js .ci/*.mjs; do
+            [ -f "$file" ] || continue
             echo "Checking $file"
             node --check "$file"
           done
