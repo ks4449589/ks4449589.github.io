@@ -1089,8 +1089,8 @@
     ];
 
     function generateBannerSVG(title, category, bg1 = '#1e3a8a', bg2 = '#1d4ed8') {
-      const safeTitle = (title || 'Sarkari Setu Update').slice(0, 34);
-      const safeCat = (category || 'UPDATE').toUpperCase();
+      const safeTitle = escapeHTML((title || 'Sarkari Setu Update').slice(0, 34));
+      const safeCat = escapeHTML((category || 'UPDATE').slice(0, 34).toUpperCase());
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -2414,6 +2414,11 @@
         return;
       }
 
+      if (!window.CloudSync.isArticlesReady || !window.CloudSync.isArticlesReady()) {
+        showToast('Articles Cloud Sync Live होने तक नया आर्टिकल सेव/पब्लिश नहीं होगा।', true);
+        return;
+      }
+
       const editId = document.getElementById('edit-article-id').value.trim();
       const title = document.getElementById('art-title').value.trim();
       const category = document.getElementById('art-category').value;
@@ -2422,12 +2427,30 @@
       const content = document.getElementById('art-content').value.trim();
       const featured = document.getElementById('art-featured').checked;
 
+      if (!title || title.length > 300 || !content || content.length > 500000) {
+        showToast('शीर्षक ज़रूरी है (अधिकतम 300 अक्षर) और Article Content 5 लाख अक्षरों से कम होना चाहिए।', true);
+        return;
+      }
+      if (!CATEGORIES.includes(category) || category === 'All') {
+        showToast('कृपया सही Article Category चुनें।', true);
+        return;
+      }
+      if (summary.length > 2000) {
+        showToast('Article Summary अधिकतम 2,000 अक्षरों का रखें।', true);
+        return;
+      }
+      if (customImage && !(/^https:\/\//i.test(customImage) || /^data:image\/(jpeg|png|webp);base64,/i.test(customImage))) {
+        showToast('Image के लिए HTTPS URL या JPG/PNG/WebP upload उपयोग करें।', true);
+        return;
+      }
+
       const links = [];
       document.querySelectorAll('.link-row-item').forEach(row => {
-        const label = row.querySelector('.link-label').value.trim();
-        const text = row.querySelector('.link-text').value.trim() || 'Click Here';
-        const url = row.querySelector('.link-url').value.trim();
-        if (label && url) links.push({ label, text, url });
+        const label = row.querySelector('.link-label').value.trim().slice(0, 120);
+        const linkText = row.querySelector('.link-text').value.trim().slice(0, 80) || 'Click Here';
+        const rawUrl = row.querySelector('.link-url').value.trim();
+        const url = /^#article\/[A-Za-z0-9_-]{1,120}$/.test(rawUrl) ? rawUrl : safeExternalURL(rawUrl);
+        if (label && url && links.length < 30) links.push({ label, text: linkText, url });
       });
 
       const finalImage = customImage || generateBannerSVG(title, category);
@@ -2477,6 +2500,10 @@
     async function deleteArticle(id) {
       if (!isAdminLoggedIn() || !window.CloudSync) {
         showToast('Owner login आवश्यक है।', true);
+        return;
+      }
+      if (!window.CloudSync.isArticlesReady || !window.CloudSync.isArticlesReady()) {
+        showToast('Articles Cloud Sync Live नहीं है। Delete नहीं किया गया।', true);
         return;
       }
       const existing = articles.find(a => a.id === id);
