@@ -860,7 +860,7 @@
           <textarea id="ad-input-article" rows="2" placeholder="यहाँ दूसरा Ad कोड पेस्ट करें..." class="w-full p-2 rounded-lg border border-slate-300 text-xs font-mono bg-white"></textarea>
         </div>
         <button onclick="saveAdCodes()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2 rounded-lg shadow">
-          💾 Save & Activate Ads
+          💾 Save Ad Codes (Paused)
         </button>
       </div>
 
@@ -1478,7 +1478,7 @@
         window.CloudSync.saveSiteConfigToCloud({ topAd: topCode, articleAd: articleCode });
       }
       closeModal('settings-modal');
-      showToast('Ad कोड सेव होकर Run हो गया है!');
+      showToast('Ad कोड सेव हो गए हैं, लेकिन सुरक्षा जाँच तक Ads बंद रहेंगे।');
     }
 
     // Ads are temporarily paused while intrusive popup sources are reviewed.
