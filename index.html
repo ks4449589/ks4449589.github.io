@@ -206,6 +206,17 @@
       scrollbar-width: none;
     }
   </style>
+  <script>
+    // Remove any previously installed service worker on this origin.
+    // The former worker loaded a third-party advertising script.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.getRegistrations()
+          .then(registrations => Promise.all(registrations.map(reg => reg.unregister())))
+          .catch(() => {});
+      });
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
