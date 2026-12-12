@@ -108,6 +108,10 @@ jobs:
           grep -q "imported.length > 500" index.html
           grep -q "Backup Restore के लिए Owner login" index.html
           grep -q "safeExternalURL(url)" index.html
+          grep -q "let articlesCloudReady = false" index.html
+          grep -q "let configCloudReady = false" index.html
+          grep -q "if (!articlesCloudReady || !isOwner()) return false" index.html
+          grep -q "if (!configCloudReady || !isOwner()) return false" index.html
 
       - name: Check all inline JavaScript syntax
         run: |
