@@ -1572,16 +1572,29 @@
       }
     }
 
-    function saveAdCodes() {
+    async function saveAdCodes() {
+      if (!isAdminLoggedIn() || !window.CloudSync) {
+        showToast('Ad Settings सेव करने के लिए Owner login ज़रूरी है।', true);
+        return;
+      }
+
       const topCode = document.getElementById('ad-input-top').value.trim();
       const articleCode = document.getElementById('ad-input-article').value.trim();
+
+      // Keep ad snippets paused; save them only after Firestore confirms the write.
+      const saved = await window.CloudSync.saveSiteConfigToCloud({
+        topAd: topCode,
+        articleAd: articleCode
+      });
+      if (!saved) {
+        showToast('Ad Settings Cloud पर सेव नहीं हुईं। Owner login और Firestore Rules जाँचें।', true);
+        return;
+      }
+
       localStorage.setItem(STORAGE_ADS_KEY, JSON.stringify({ top: topCode, article: articleCode }));
       loadSavedAds();
-      if (window.CloudSync) {
-        window.CloudSync.saveSiteConfigToCloud({ topAd: topCode, articleAd: articleCode });
-      }
       closeModal('settings-modal');
-      showToast('Ad कोड सेव हो गए हैं, लेकिन सुरक्षा जाँच तक Ads बंद रहेंगे।');
+      showToast('Ad कोड Cloud में सेव हो गए हैं। सुरक्षा जाँच पूरी होने तक Ads बंद रहेंगे।');
     }
 
     // Ads are temporarily paused while intrusive popup sources are reviewed.
