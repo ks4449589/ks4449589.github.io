@@ -918,7 +918,8 @@
     const CONFIG_DOC_PATH = ['artifacts', 'sarkari-setu-74986', 'public', 'data', 'site_config', 'social_and_ads'];
 
     const OWNER_UID = "ONOAGBj9TPVxxUmze6oSCTziOH93";
-    let cloudReady = false;
+    let articlesCloudReady = false;
+    let configCloudReady = false;
     let ownerSignedIn = false;
     let articlesUnsubscribe = null;
     let configUnsubscribe = null;
@@ -927,7 +928,7 @@
     let seedCompleted = false;
 
     async function seedLocalArticlesIfCloudEmpty() {
-      if (!cloudReady || !ownerSignedIn || !articlesSnapshotEmpty || seedInProgress || seedCompleted) return;
+      if (!articlesCloudReady || !ownerSignedIn || !articlesSnapshotEmpty || seedInProgress || seedCompleted) return;
       if (typeof window.getSeedArticles !== 'function') return;
       const localArticles = window.getSeedArticles();
       if (!Array.isArray(localArticles) || localArticles.length === 0) return;
@@ -987,24 +988,24 @@
         catch (err) { console.error('Owner logout error:', err); return false; }
       },
       saveArticleToCloud: async function(articleObj) {
-        if (!cloudReady || !isOwner()) return false;
+        if (!articlesCloudReady || !isOwner()) return false;
         try {
           await setDoc(doc(db, ...COLLECTION_PATH, articleObj.id), { ...articleObj, updatedAt: Date.now() });
           return true;
         } catch (err) { console.error('Cloud save error:', err); return false; }
       },
       deleteArticleFromCloud: async function(articleId) {
-        if (!cloudReady || !isOwner()) return false;
+        if (!articlesCloudReady || !isOwner()) return false;
         try { await deleteDoc(doc(db, ...COLLECTION_PATH, articleId)); return true; }
         catch (err) { console.error('Cloud delete error:', err); return false; }
       },
       saveSiteConfigToCloud: async function(configObj) {
-        if (!cloudReady || !isOwner()) return false;
+        if (!configCloudReady || !isOwner()) return false;
         try { await setDoc(doc(db, ...CONFIG_DOC_PATH), configObj, { merge: true }); return true; }
         catch (err) { console.error('Config cloud save error:', err); return false; }
       },
       restoreArticlesBatch: async function(articleList) {
-        if (!cloudReady || !isOwner() || !Array.isArray(articleList) || articleList.length < 1 || articleList.length > 500) return false;
+        if (!articlesCloudReady || !isOwner() || !Array.isArray(articleList) || articleList.length < 1 || articleList.length > 500) return false;
         try {
           const batch = writeBatch(db);
           articleList.forEach(article => batch.set(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() }));
@@ -1023,8 +1024,8 @@
 
     const colRef = collection(db, ...COLLECTION_PATH);
     articlesUnsubscribe = onSnapshot(colRef, (snapshot) => {
-      cloudReady = true;
-      updateCloudBadge(true, '🟢 Cloud Live');
+      articlesCloudReady = true;
+      updateCloudBadge(true, '🟢 Articles Cloud Live');
       articlesSnapshotEmpty = snapshot.empty;
       if (snapshot.empty) {
         seedLocalArticlesIfCloudEmpty();
@@ -1036,15 +1037,17 @@
       if (typeof window.applyCloudArticles === 'function') window.applyCloudArticles(cloudArticles);
     }, (error) => {
       console.warn('Firestore articles listener warning:', error.message);
-      updateCloudBadge(false, '🟡 Check Firestore Rules');
+      articlesCloudReady = false;
+      updateCloudBadge(false, '🟡 Articles: Check Firestore Rules');
     });
 
     configUnsubscribe = onSnapshot(doc(db, ...CONFIG_DOC_PATH), (docSnap) => {
-      cloudReady = true;
+      configCloudReady = true;
       if (docSnap.exists() && typeof window.applyCloudSiteConfig === 'function') {
         window.applyCloudSiteConfig(docSnap.data());
       }
     }, (error) => {
+      configCloudReady = false;
       console.warn('Firestore config listener warning:', error.message);
     });
   </script>
