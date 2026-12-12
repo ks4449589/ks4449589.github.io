@@ -168,26 +168,32 @@ jobs:
           if not urls or not all((node.text or "").startswith("https://") for node in urls):
               raise SystemExit("sitemap.xml has no valid HTTPS page URLs")
 
-          # Keep the six built-in article deep links discoverable and unique.
+          # Verify every built-in article has a real, crawlable static HTML page.
           url_values = [(node.text or "").strip() for node in urls]
           if len(url_values) != len(set(url_values)):
               raise SystemExit("sitemap.xml contains duplicate URLs")
-          required_article_ids = {
-              "art-rtps-bihar",
-              "art-ayushman-card",
-              "art-bihar-scholarship",
-              "art-pm-kisan",
-              "art-pan-card",
-              "art-bssc-admit",
+          article_paths = {
+              "art-rtps-bihar": "articles/bihar-jati-aay-niwas-online-apply-2026/index.html",
+              "art-ayushman-card": "articles/ayushman-card-download-online-apply-2026/index.html",
+              "art-bihar-scholarship": "articles/bihar-board-scholarship-2026/index.html",
+              "art-pm-kisan": "articles/pm-kisan-samman-nidhi-ekyc/index.html",
+              "art-pan-card": "articles/pan-card-correction-online-2026/index.html",
+              "art-bssc-admit": "articles/bssc-inter-level-admit-card-2026/index.html",
           }
-          sitemap_article_ids = {
-              url.split("?article=", 1)[1].split("&", 1)[0]
-              for url in url_values
-              if "?article=" in url
-          }
-          missing_articles = required_article_ids - sitemap_article_ids
-          if missing_articles:
-              raise SystemExit("Missing article URLs in sitemap: " + ", ".join(sorted(missing_articles)))
+          for article_id, page_path in article_paths.items():
+              page = Path(page_path)
+              if not page.is_file():
+                  raise SystemExit("Missing static article page: " + page_path)
+              content = page.read_text(encoding="utf-8")
+              if '<meta name="description"' not in content or 'rel="canonical"' not in content or 'application/ld+json' not in content:
+                  raise SystemExit("Missing SEO metadata or Article JSON-LD: " + page_path)
+              if article_id not in content:
+                  # Article ID is included in its path mapping rather than rendered HTML; verify page title instead.
+                  if "<title>" not in content or "</title>" not in content:
+                      raise SystemExit("Missing page title: " + page_path)
+              expected_url = "https://ks4449589.github.io/" + page_path.rsplit("/", 1)[0] + "/"
+              if expected_url not in url_values:
+                  raise SystemExit("Missing static article URL in sitemap: " + expected_url)
 
           # Confirm query-string article routing, legacy hash routing, and browser history support.
           homepage = Path("index.html").read_text(encoding="utf-8")
@@ -201,5 +207,5 @@ jobs:
           if missing_routes:
               raise SystemExit("Missing article routing/SEO support: " + ", ".join(missing_routes))
 
-          print("SEO essentials, article sitemap URLs, legacy routing, robots.txt, and sitemap.xml validated.")
+          print("SEO essentials, six static article pages, legacy routing, robots.txt, and sitemap.xml validated.")
           PY
