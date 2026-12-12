@@ -18,49 +18,61 @@ jobs:
         with:
           node-version: 22
 
-      - name: Extract inline module scripts
+      - name: Extract inline JavaScript
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
 
-          class ModuleExtractor(HTMLParser):
+          class ScriptExtractor(HTMLParser):
               def __init__(self):
                   super().__init__()
-                  self.in_module = False
+                  self.current = None
                   self.parts = []
-                  self.modules = []
+                  self.scripts = []
 
               def handle_starttag(self, tag, attrs):
-                  if tag.lower() == "script":
-                      attrs = dict(attrs)
-                      self.in_module = attrs.get("type", "").lower() == "module"
+                  if tag.lower() != "script":
+                      return
+                  attrs = dict(attrs)
+                  script_type = attrs.get("type", "").lower()
+                  if "src" in attrs or script_type == "application/ld+json":
+                      self.current = None
                       self.parts = []
+                      return
+                  if script_type not in ("", "text/javascript", "application/javascript", "module"):
+                      self.current = None
+                      self.parts = []
+                      return
+                  self.current = "module" if script_type == "module" else "classic"
+                  self.parts = []
 
               def handle_data(self, data):
-                  if self.in_module:
+                  if self.current:
                       self.parts.append(data)
 
               def handle_endtag(self, tag):
-                  if tag.lower() == "script" and self.in_module:
-                      self.modules.append("".join(self.parts))
-                      self.in_module = False
+                  if tag.lower() == "script" and self.current:
+                      self.scripts.append((self.current, "".join(self.parts)))
+                      self.current = None
+                      self.parts = []
 
-          parser = ModuleExtractor()
+          parser = ScriptExtractor()
           parser.feed(Path("index.html").read_text(encoding="utf-8"))
-          if not parser.modules:
-              raise SystemExit("No inline module script found in index.html")
+          if not parser.scripts:
+              raise SystemExit("No inline JavaScript scripts found in index.html")
 
           out = Path(".ci")
           out.mkdir(exist_ok=True)
-          for i, source in enumerate(parser.modules):
-              (out / f"module-{i}.mjs").write_text(source, encoding="utf-8")
-          print(f"Extracted {len(parser.modules)} inline module script(s).")
+          for i, (kind, source) in enumerate(parser.scripts):
+              extension = "mjs" if kind == "module" else "js"
+              (out / f"script-{i}.{extension}").write_text(source, encoding="utf-8")
+          print(f"Extracted {len(parser.scripts)} inline JavaScript script(s).")
           PY
 
-      - name: Check JavaScript module syntax
+      - name: Check all inline JavaScript syntax
         run: |
-          for file in .ci/*.mjs; do
+          find .ci -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 | while IFS= read -r -d '' file; do
             echo "Checking $file"
             node --check "$file"
           done
