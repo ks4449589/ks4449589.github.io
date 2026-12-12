@@ -1867,7 +1867,7 @@
       }
 
       const description = (article.summary || article.title).replace(/\\s+/g, ' ').slice(0, 300);
-      const articleUrl = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(article.id);
+      const articleUrl = window.location.origin + getArticlePublicUrl(article.id);
       setCanonicalUrl(articleUrl);
       document.title = article.title + ' | सरकारी सेतु';
       setSeoMeta('name', 'description', description);
