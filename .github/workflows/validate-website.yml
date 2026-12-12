@@ -77,3 +77,68 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+
+      - name: Validate SEO essentials and sitemap
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import xml.etree.ElementTree as ET
+
+          class SeoParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.title_depth = 0
+                  self.title_text = []
+                  self.meta = set()
+                  self.canonical = False
+                  self.jsonld = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag.lower() == "title":
+                      self.title_depth += 1
+                  if tag.lower() == "meta":
+                      if attrs.get("name") == "description" and attrs.get("content", "").strip():
+                          self.meta.add("description")
+                      if attrs.get("property") in ("og:title", "og:description") and attrs.get("content", "").strip():
+                          self.meta.add(attrs["property"])
+                  if tag.lower() == "link" and attrs.get("rel") == "canonical" and attrs.get("href", "").startswith("https://"):
+                      self.canonical = True
+                  if tag.lower() == "script" and attrs.get("type") == "application/ld+json":
+                      self.jsonld = True
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "title" and self.title_depth:
+                      self.title_depth -= 1
+
+              def handle_data(self, data):
+                  if self.title_depth:
+                      self.title_text.append(data)
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          parser = SeoParser()
+          parser.feed(html)
+          if not "".join(parser.title_text).strip():
+              raise SystemExit("Missing page title")
+          required = {"description", "og:title", "og:description"}
+          missing = required - parser.meta
+          if missing:
+              raise SystemExit("Missing SEO metadata: " + ", ".join(sorted(missing)))
+          if not parser.canonical:
+              raise SystemExit("Missing HTTPS canonical URL")
+          if not parser.jsonld:
+              raise SystemExit("Missing JSON-LD structured data")
+
+          robots = Path("robots.txt").read_text(encoding="utf-8")
+          if "Sitemap:" not in robots or "sitemap.xml" not in robots:
+              raise SystemExit("robots.txt does not point to sitemap.xml")
+
+          sitemap = ET.parse("sitemap.xml")
+          root = sitemap.getroot()
+          ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = root.findall("sm:url/sm:loc", ns)
+          if not urls or not all((node.text or "").startswith("https://") for node in urls):
+              raise SystemExit("sitemap.xml has no valid HTTPS page URLs")
+          print("SEO essentials, robots.txt, and sitemap.xml validated.")
+          PY
