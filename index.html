@@ -1542,6 +1542,7 @@
 
     function showHomeView() {
       activeArticleId = null;
+      updateArticleSEO(null);
       document.getElementById('article-reader-view').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
     }
@@ -1806,6 +1807,68 @@
       }).join('');
     }
 
+    // Keep search/social metadata aligned with the article currently shown in the SPA.
+    function setSeoMeta(attribute, key, value) {
+      let node = document.head.querySelector(`meta[${attribute}="${key}"]`);
+      if (!node) {
+        node = document.createElement('meta');
+        node.setAttribute(attribute, key);
+        document.head.appendChild(node);
+      }
+      node.setAttribute('content', value || '');
+    }
+
+    function updateArticleSEO(article) {
+      if (!article) {
+        document.title = 'सरकारी सेतु (Sarkari Setu) - Sarkari Yojana, Bihar Update, Online Form & Jobs';
+        setSeoMeta('name', 'description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट, छात्रवृत्ति और ऑनलाइन सेवाओं की हिंदी जानकारी।');
+        setSeoMeta('property', 'og:type', 'website');
+        setSeoMeta('property', 'og:title', 'सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म');
+        setSeoMeta('property', 'og:description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट, छात्रवृत्ति और ऑनलाइन सेवाओं की हिंदी जानकारी।');
+        setSeoMeta('property', 'og:url', 'https://ks4449589.github.io/');
+        setSeoMeta('name', 'twitter:title', 'सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म');
+        setSeoMeta('name', 'twitter:description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट और ऑनलाइन सेवाओं की हिंदी जानकारी।');
+        const oldSchema = document.getElementById('article-seo-schema');
+        if (oldSchema) oldSchema.remove();
+        return;
+      }
+
+      const description = (article.summary || article.title).replace(/\\s+/g, ' ').slice(0, 300);
+      const articleUrl = window.location.origin + window.location.pathname + window.location.search + '#article/' + encodeURIComponent(article.id);
+      document.title = article.title + ' | सरकारी सेतु';
+      setSeoMeta('name', 'description', description);
+      setSeoMeta('property', 'og:type', 'article');
+      setSeoMeta('property', 'og:title', article.title + ' | सरकारी सेतु');
+      setSeoMeta('property', 'og:description', description);
+      setSeoMeta('property', 'og:url', articleUrl);
+      setSeoMeta('name', 'twitter:title', article.title + ' | सरकारी सेतु');
+      setSeoMeta('name', 'twitter:description', description);
+
+      let schema = document.getElementById('article-seo-schema');
+      if (!schema) {
+        schema = document.createElement('script');
+        schema.type = 'application/ld+json';
+        schema.id = 'article-seo-schema';
+        document.head.appendChild(schema);
+      }
+      const bodyText = document.createElement('div');
+      bodyText.innerHTML = formatArticleContent(article.content || '');
+      schema.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description,
+        articleSection: article.category || 'सरकारी अपडेट',
+        inLanguage: 'hi-IN',
+        datePublished: article.date ? new Date(article.date).toISOString() : undefined,
+        dateModified: article.updatedAt ? new Date(article.updatedAt).toISOString() : undefined,
+        author: { '@type': 'Organization', name: 'Sarkari Setu' },
+        publisher: { '@type': 'Organization', name: 'Sarkari Setu', url: 'https://ks4449589.github.io/' },
+        mainEntityOfPage: articleUrl,
+        articleBody: (bodyText.textContent || '').replace(/\\s+/g, ' ').slice(0, 5000)
+      });
+    }
+
     // ==================== SINGLE ARTICLE READER & DEEP LINKING ====================
     function openArticle(id, pushHistory = true) {
       const art = articles.find(a => a.id === id);
@@ -1813,6 +1876,8 @@
         showToast('यह आर्टिकल उपलब्ध नहीं है।', true);
         return;
       }
+
+      updateArticleSEO(art);
 
       if (activeArticleId && activeArticleId !== id) {
         navigationHistory.push(activeArticleId);
