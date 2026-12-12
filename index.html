@@ -928,23 +928,41 @@
     let seedCompleted = false;
 
     async function seedLocalArticlesIfCloudEmpty() {
-      if (!articlesCloudReady || !ownerSignedIn || !articlesSnapshotEmpty || seedInProgress || seedCompleted) return;
+      if (!articlesCloudReady || !ownerSignedIn || !isOwner() || !articlesSnapshotEmpty || seedInProgress || seedCompleted) return;
       if (typeof window.getSeedArticles !== 'function') return;
       const localArticles = window.getSeedArticles();
       if (!Array.isArray(localArticles) || localArticles.length === 0) return;
+
+      // Validate the complete migration before creating a Firestore batch.
+      // Firestore document IDs cannot contain slashes, and a batch is limited to 500 writes.
+      const validArticles = [];
+      const seenIds = new Set();
+      for (const article of localArticles) {
+        if (!article || typeof article.id !== 'string') continue;
+        const id = article.id.trim();
+        if (!/^[A-Za-z0-9_-]{1,120}$/.test(id) || seenIds.has(id)) continue;
+        if (typeof article.title !== 'string' || typeof article.content !== 'string') continue;
+        seenIds.add(id);
+        validArticles.push({ ...article, id });
+      }
+      if (validArticles.length === 0) return;
+      if (validArticles.length > 500) {
+        updateCloudBadge(false, '🟡 Article migration needs review');
+        console.error('Initial article migration stopped: more than 500 valid articles; no documents were written.');
+        return;
+      }
+
       seedInProgress = true;
       try {
+        if (!isOwner() || !articlesCloudReady || !articlesSnapshotEmpty) return;
         const batch = writeBatch(db);
-        let validCount = 0;
-        for (const article of localArticles) {
-          if (!article || typeof article.id !== 'string' || !article.id.trim()) continue;
+        for (const article of validArticles) {
           batch.set(doc(db, ...COLLECTION_PATH, article.id), { ...article, updatedAt: Date.now() });
-          validCount++;
         }
-        if (validCount > 500) throw new Error('Firestore batch limit exceeded; split migration required.');
-        if (validCount > 0) await batch.commit();
+        if (!isOwner() || !articlesCloudReady || !articlesSnapshotEmpty) return;
+        await batch.commit();
         seedCompleted = true;
-        console.info('Sarkari Setu: local articles migrated to Firestore.');
+        console.info(`Sarkari Setu: ${validArticles.length} local articles migrated to Firestore.`);
       } catch (err) {
         console.error('Initial article migration failed:', err);
         updateCloudBadge(false, '🟡 Article migration failed');
