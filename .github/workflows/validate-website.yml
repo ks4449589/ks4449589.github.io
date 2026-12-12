@@ -167,5 +167,39 @@ jobs:
           urls = root.findall("sm:url/sm:loc", ns)
           if not urls or not all((node.text or "").startswith("https://") for node in urls):
               raise SystemExit("sitemap.xml has no valid HTTPS page URLs")
-          print("SEO essentials, robots.txt, and sitemap.xml validated.")
+
+          # Keep the six built-in article deep links discoverable and unique.
+          url_values = [(node.text or "").strip() for node in urls]
+          if len(url_values) != len(set(url_values)):
+              raise SystemExit("sitemap.xml contains duplicate URLs")
+          required_article_ids = {
+              "art-rtps-bihar",
+              "art-ayushman-card",
+              "art-bihar-scholarship",
+              "art-pm-kisan",
+              "art-pan-card",
+              "art-bssc-admit",
+          }
+          sitemap_article_ids = {
+              url.split("?article=", 1)[1].split("&", 1)[0]
+              for url in url_values
+              if "?article=" in url
+          }
+          missing_articles = required_article_ids - sitemap_article_ids
+          if missing_articles:
+              raise SystemExit("Missing article URLs in sitemap: " + ", ".join(sorted(missing_articles)))
+
+          # Confirm query-string article routing, legacy hash routing, and browser history support.
+          homepage = Path("index.html").read_text(encoding="utf-8")
+          route_checks = (
+              'new URLSearchParams(window.location.search).get("article")',
+              "hash.startsWith('#article/')",
+              "window.addEventListener('popstate', handleHashRoute)",
+              "setCanonicalUrl(articleUrl)",
+          )
+          missing_routes = [check for check in route_checks if check not in homepage]
+          if missing_routes:
+              raise SystemExit("Missing article routing/SEO support: " + ", ".join(missing_routes))
+
+          print("SEO essentials, article sitemap URLs, legacy routing, robots.txt, and sitemap.xml validated.")
           PY
