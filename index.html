@@ -1253,6 +1253,7 @@
     });
 
     window.addEventListener('hashchange', handleHashRoute);
+    window.addEventListener('popstate', handleHashRoute);
 
     function initData() {
       try {
@@ -1516,6 +1517,14 @@
 
     // ==================== NAVIGATION & ROUTING ====================
     function handleHashRoute() {
+      const queryArticleId = new URLSearchParams(window.location.search).get('article');
+      if (queryArticleId) {
+        const queryArticle = articles.find(a => a.id === queryArticleId);
+        if (queryArticle) {
+          openArticle(queryArticleId, false);
+          return;
+        }
+      }
       const hash = window.location.hash;
       if (hash.startsWith('#article/')) {
         const id = hash.replace('#article/', '').trim();
@@ -1808,6 +1817,16 @@
     }
 
     // Keep search/social metadata aligned with the article currently shown in the SPA.
+    function setCanonicalUrl(url) {
+      let link = document.head.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'canonical';
+        document.head.appendChild(link);
+      }
+      link.href = url;
+    }
+
     function setSeoMeta(attribute, key, value) {
       let node = document.head.querySelector(`meta[${attribute}="${key}"]`);
       if (!node) {
@@ -1826,6 +1845,7 @@
         setSeoMeta('property', 'og:title', 'सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म');
         setSeoMeta('property', 'og:description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट, छात्रवृत्ति और ऑनलाइन सेवाओं की हिंदी जानकारी।');
         setSeoMeta('property', 'og:url', 'https://ks4449589.github.io/');
+        setCanonicalUrl('https://ks4449589.github.io/');
         setSeoMeta('name', 'twitter:title', 'सरकारी सेतु | सरकारी योजना, बिहार अपडेट, नौकरी और ऑनलाइन फॉर्म');
         setSeoMeta('name', 'twitter:description', 'बिहार और भारत की सरकारी योजनाओं, भर्ती, एडमिट कार्ड, रिजल्ट और ऑनलाइन सेवाओं की हिंदी जानकारी।');
         const oldSchema = document.getElementById('article-seo-schema');
@@ -1834,7 +1854,8 @@
       }
 
       const description = (article.summary || article.title).replace(/\\s+/g, ' ').slice(0, 300);
-      const articleUrl = window.location.origin + window.location.pathname + window.location.search + '#article/' + encodeURIComponent(article.id);
+      const articleUrl = window.location.origin + window.location.pathname + '?article=' + encodeURIComponent(article.id);
+      setCanonicalUrl(articleUrl);
       document.title = article.title + ' | सरकारी सेतु';
       setSeoMeta('name', 'description', description);
       setSeoMeta('property', 'og:type', 'article');
@@ -1885,7 +1906,10 @@
       activeArticleId = id;
 
       if (pushHistory) {
-        window.history.pushState(null, '', `#article/${id}`);
+        const url = new URL(window.location.href);
+        url.searchParams.set('article', id);
+        url.hash = '';
+        window.history.pushState(null, '', url.pathname + url.search);
       }
 
       document.getElementById('home-view').classList.add('hidden');
