@@ -2165,6 +2165,8 @@
           });
           clean.setAttribute('loading', 'lazy');
           clean.setAttribute('referrerpolicy', 'no-referrer');
+        } else if (tag === 'TABLE') {
+          clean.classList.add('sarkari-table');
         } else if (tag === 'TH' || tag === 'TD') {
           ['colspan','rowspan'].forEach(name => {
             const value = node.getAttribute(name);
