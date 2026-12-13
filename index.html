@@ -283,7 +283,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div class="flex items-center justify-between">
         <div onclick="navigateHome()" class="cursor-pointer flex items-center gap-3 select-none">
-          <img src="/assets/sarkari-setu-logo.svg?v=20261213" alt="Sarkari Setu Logo" class="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-md" width="56" height="56" />
+          <img src="/assets/sarkari-setu-logo.svg?v=20261214" alt="Sarkari Setu Logo" class="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain drop-shadow-md" width="56" height="56" />
           <div>
             <div class="flex items-center gap-1.5">
               <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-blue-900 leading-none">
@@ -500,7 +500,7 @@
 
             <div class="mt-4 pb-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <img src="/assets/founder.webp?v=20261213" alt="Karan Singh Rajput - Founder" class="w-10 h-10 rounded-full object-cover object-top border-2 border-blue-200 shadow-sm" width="40" height="40" loading="lazy" />
+                <img src="/assets/founder.webp?v=20261214" alt="Karan Singh Rajput - Founder" class="w-10 h-10 rounded-full object-cover object-top border-2 border-blue-200 shadow-sm" width="40" height="40" loading="lazy" />
                 <div>
                   <div class="text-xs sm:text-sm font-bold text-slate-800">Karan Singh Rajput • Founder, सरकारी सेतु</div>
                   <div class="text-[11px] text-slate-500">Verified Information Desk • Bihar, India</div>
@@ -584,7 +584,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-7">
       <div class="lg:col-span-1">
         <div class="flex items-center gap-2">
-          <img src="/assets/sarkari-setu-logo.svg?v=20261213" alt="Sarkari Setu" class="w-12 h-12" width="48" height="48" />
+          <img src="/assets/sarkari-setu-logo.svg?v=20261214" alt="Sarkari Setu" class="w-12 h-12" width="48" height="48" />
           <div class="text-2xl font-extrabold text-white">Sarkari <span class="text-amber-400">Setu</span></div>
         </div>
         <p class="text-sm text-slate-300 mt-3 leading-relaxed">सरकारी योजनाओं, नौकरी, ऑनलाइन फॉर्म और जरूरी अपडेट की भरोसेमंद हिंदी जानकारी—एक ही जगह।</p>
@@ -609,7 +609,7 @@
       <div class="lg:col-span-1">
         <h4 class="text-base font-extrabold text-amber-400 mb-3">Our Founder</h4>
         <div class="flex items-center gap-3">
-          <img src="/assets/founder.webp?v=20261213" alt="Karan Singh Rajput - Founder" class="w-20 h-24 rounded-xl object-cover object-top border-2 border-white/80 shadow-lg bg-white" width="80" height="96" loading="lazy" />
+          <img src="/assets/founder.webp?v=20261214" alt="Karan Singh Rajput - Founder" class="w-20 h-24 rounded-xl object-cover object-top border-2 border-white/80 shadow-lg bg-white" width="80" height="96" loading="lazy" />
           <div class="min-w-0">
             <div class="font-extrabold text-white leading-snug">Karan Singh Rajput</div>
             <div class="text-xs text-slate-300 mt-1">Founder &amp; Editor</div>
@@ -1291,9 +1291,23 @@
     function normalizeArticleTitle(title) {
       return String(title || '').toLocaleLowerCase('hi-IN')
         .replace(/[०-९]/g, digit => String('०१२३४५६७८९'.indexOf(digit)))
-        .replace(/20\d{2}/g, match => match)
         .replace(/[^a-z0-9\u0900-\u097f]+/g, ' ')
         .trim().replace(/\s+/g, ' ');
+    }
+    function areDuplicateArticleTitles(first, second) {
+      const a = normalizeArticleTitle(first);
+      const b = normalizeArticleTitle(second);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const aa = a.split(' ');
+      const bb = b.split(' ');
+      if (Math.min(aa.length, bb.length) < 3) return false;
+      const setA = new Set(aa), setB = new Set(bb);
+      const intersection = [...setA].filter(word => setB.has(word)).length;
+      const union = new Set([...setA, ...setB]).size;
+      const tokenSimilarity = intersection / union;
+      const lengthSimilarity = Math.min(a.length, b.length) / Math.max(a.length, b.length);
+      return tokenSimilarity >= 0.88 && lengthSimilarity >= 0.86;
     }
     function deduplicateArticles(list) {
       if (!Array.isArray(list)) return [];
@@ -1302,11 +1316,13 @@
         if (!article || typeof article.title !== 'string') return;
         const key = normalizeArticleTitle(article.title);
         if (!key) return;
-        const existing = groups.get(key);
+        const match = [...groups.entries()].find(([, saved]) => areDuplicateArticleTitles(saved.title, article.title));
+        const groupKey = match ? match[0] : key;
+        const existing = groups.get(groupKey);
         const score = item => (String(item.content || '').replace(/<[^>]*>/g, ' ').length) +
           (Array.isArray(item.links) ? item.links.length * 80 : 0) +
           (item.image ? 30 : 0) + (item.summary ? 20 : 0);
-        if (!existing) { groups.set(key, { ...article, _sourceIndex: index }); return; }
+        if (!existing) { groups.set(groupKey, { ...article, _sourceIndex: index }); return; }
         const winner = score(article) > score(existing) ||
           (score(article) === score(existing) && (article.updatedAt || article.createdAt || 0) > (existing.updatedAt || existing.createdAt || 0))
           ? article : existing;
@@ -1315,7 +1331,7 @@
         (other.links || []).forEach(link => {
           if (!mergedLinks.some(item => item.url && item.url === link.url && item.label === link.label)) mergedLinks.push(link);
         });
-        groups.set(key, { ...other, ...winner, links: mergedLinks, featured: !!(winner.featured || other.featured), _sourceIndex: Math.min(existing._sourceIndex ?? index, index) });
+        groups.set(groupKey, { ...other, ...winner, image: winner.image || other.image || '', summary: winner.summary || other.summary || '', links: mergedLinks, featured: !!(winner.featured || other.featured), _sourceIndex: Math.min(existing._sourceIndex ?? index, index) });
       });
       return [...groups.values()]
         .sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0))
@@ -1788,7 +1804,7 @@
           <span>${escapeHTML(art.title)}</span>
         </button>
       `).join('');
-      ticker.innerHTML = itemsHtml + itemsHtml;
+      ticker.innerHTML = itemsHtml;
     }
 
     function renderFeaturedGrid() {
@@ -2696,7 +2712,7 @@
             <p>हमारा उद्देश्य केंद्र एवं राज्य सरकार (विशेष रूप से बिहार) की सभी नई सरकारी योजनाओं, ऑनलाइन फॉर्म, स्कॉलरशिप, एडमिट कार्ड, रिजल्ट और डिजिटल दस्तावेज़ (जैसे जाति, आय, निवास, पैन कार्ड, आयुष्मान कार्ड) से जुड़ी जानकारी को सरल और सटीक हिंदी भाषा में आप तक पहुँचाना है।</p>
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-3 space-y-2">
               <div class="flex items-center gap-3">
-                <img src="/assets/founder.webp?v=20261213" alt="Karan Singh Rajput - Founder of Sarkari Setu" class="w-24 h-28 rounded-xl object-cover object-top border-4 border-white shadow-md bg-white" width="96" height="112" loading="lazy" />
+                <img src="/assets/founder.webp?v=20261214" alt="Karan Singh Rajput - Founder of Sarkari Setu" class="w-24 h-28 rounded-xl object-cover object-top border-4 border-white shadow-md bg-white" width="96" height="112" loading="lazy" />
                 <div>
                   <div class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">👤 वेबसाइट संस्थापक एवं संपादक (Founder & Editor)</div>
                   <p class="text-base font-extrabold text-slate-900 mt-1">Karan Singh Rajput (करण सिंह राजपूत)</p>
