@@ -502,9 +502,7 @@
 
             <div class="mt-4 pb-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-blue-800 text-white font-extrabold flex items-center justify-center text-sm">
-                  KR
-                </div>
+                <img src="/assets/founder.webp" alt="Karan Singh Rajput - Founder" class="w-10 h-10 rounded-full object-cover border-2 border-blue-200 shadow-sm" loading="lazy" />
                 <div>
                   <div class="text-xs sm:text-sm font-bold text-slate-800">Karan Singh Rajput • Founder, सरकारी सेतु</div>
                   <div class="text-[11px] text-slate-500">Verified Information Desk • Bihar, India</div>
@@ -626,6 +624,43 @@
       © 2026 सरकारी सेतु (Sarkari Setu) • Founded & Managed by Karan Singh Rajput • All Rights Reserved
     </div>
   </footer>
+
+  <!-- Article Share Options Modal -->
+  <div id="share-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeShareModal()">
+    <div class="w-full max-w-sm rounded-2xl bg-white shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-blue-950 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">📤 आर्टिकल शेयर करें</h3>
+          <p class="text-xs text-blue-200 mt-0.5">अपना पसंदीदा ऐप चुनें</p>
+        </div>
+        <button type="button" onclick="closeShareModal()" class="text-white/80 hover:text-white text-xl font-bold px-2" aria-label="Close">✕</button>
+      </div>
+      <div class="p-4 grid grid-cols-3 gap-3 text-center">
+        <button type="button" onclick="shareVia('whatsapp')" class="rounded-xl border border-emerald-100 bg-emerald-50 p-3 hover:bg-emerald-100">
+          <span class="block text-2xl">🟢</span><span class="block text-xs font-bold mt-1 text-slate-800">WhatsApp</span>
+        </button>
+        <button type="button" onclick="shareVia('facebook')" class="rounded-xl border border-blue-100 bg-blue-50 p-3 hover:bg-blue-100">
+          <span class="block text-2xl">🔵</span><span class="block text-xs font-bold mt-1 text-slate-800">Facebook</span>
+        </button>
+        <button type="button" onclick="shareVia('telegram')" class="rounded-xl border border-sky-100 bg-sky-50 p-3 hover:bg-sky-100">
+          <span class="block text-2xl">✈️</span><span class="block text-xs font-bold mt-1 text-slate-800">Telegram</span>
+        </button>
+        <button type="button" onclick="shareVia('x')" class="rounded-xl border border-slate-200 bg-slate-50 p-3 hover:bg-slate-100">
+          <span class="block text-2xl font-extrabold">𝕏</span><span class="block text-xs font-bold mt-1 text-slate-800">X / Twitter</span>
+        </button>
+        <button type="button" onclick="shareVia('instagram')" class="rounded-xl border border-pink-100 bg-pink-50 p-3 hover:bg-pink-100">
+          <span class="block text-2xl">📸</span><span class="block text-xs font-bold mt-1 text-slate-800">Instagram / Apps</span>
+        </button>
+        <button type="button" onclick="shareVia('email')" class="rounded-xl border border-amber-100 bg-amber-50 p-3 hover:bg-amber-100">
+          <span class="block text-2xl">✉️</span><span class="block text-xs font-bold mt-1 text-slate-800">Email</span>
+        </button>
+      </div>
+      <div class="px-4 pb-4">
+        <button type="button" onclick="copyArticleShareLink()" class="w-full rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm py-3">🔗 केवल लिंक कॉपी करें</button>
+        <p class="text-[11px] text-slate-500 text-center mt-2">Instagram सहित अन्य उपलब्ध ऐप देखने के लिए “Instagram / Apps” चुनें।</p>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== MODALS ==================== -->
 
@@ -2205,14 +2240,79 @@
       return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
     }
     function shareCurrentArticle() {
-      const shareUrl = window.location.href;
-      const tempInput = document.createElement('input');
-      tempInput.value = shareUrl;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast('आर्टिकल का लिंक कॉपी हो गया है! अब कहीं भी शेयर करें।');
+      const modal = document.getElementById('share-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        shareVia('more');
+      }
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('share-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function getArticleShareData() {
+      const title = document.getElementById('reader-title')?.textContent?.trim() || document.title;
+      const url = window.location.href;
+      return { title, url, text: title + ' — सरकारी सेतु पर पढ़ें' };
+    }
+
+    async function copyArticleShareLink() {
+      const { url } = getArticleShareData();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const input = document.createElement('textarea');
+          input.value = url;
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          input.remove();
+        }
+        closeShareModal();
+        showToast('आर्टिकल लिंक कॉपी हो गया है।');
+      } catch (error) {
+        showToast('लिंक कॉपी नहीं हो पाया। कृपया URL कॉपी करें।', true);
+      }
+    }
+
+    async function shareVia(platform) {
+      const { title, url, text } = getArticleShareData();
+      const encoded = encodeURIComponent(text + ' ' + url);
+      const targets = {
+        whatsapp: 'https://wa.me/?text=' + encoded,
+        facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url),
+        telegram: 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title),
+        x: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url),
+        email: 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encoded
+      };
+      if (platform === 'more' || platform === 'instagram') {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, text, url });
+            closeShareModal();
+          } catch (error) {
+            if (error?.name !== 'AbortError') showToast('Share menu नहीं खुल पाया।', true);
+          }
+        } else {
+          showToast('इस डिवाइस पर More Apps शेयर सुविधा उपलब्ध नहीं है।', true);
+        }
+        return;
+      }
+      if (targets[platform]) {
+        closeShareModal();
+        if (platform === 'email') window.location.href = targets[platform];
+        else window.open(targets[platform], '_blank', 'noopener,noreferrer');
+      }
     }
 
     // Rich text editor: formatting is stored as sanitized HTML in the existing article content field.
@@ -2612,9 +2712,14 @@
           html: `
             <p><strong>सरकारी सेतु (Sarkari Setu)</strong> आम नागरिकों, छात्रों और ऑनलाइन सेवा केंद्रों के लिए बनाया गया एक भरोसेमंद और तेज़ हिंदी न्यूज़ व आर्टिकल पोर्टल है।</p>
             <p>हमारा उद्देश्य केंद्र एवं राज्य सरकार (विशेष रूप से बिहार) की सभी नई सरकारी योजनाओं, ऑनलाइन फॉर्म, स्कॉलरशिप, एडमिट कार्ड, रिजल्ट और डिजिटल दस्तावेज़ (जैसे जाति, आय, निवास, पैन कार्ड, आयुष्मान कार्ड) से जुड़ी जानकारी को सरल और सटीक हिंदी भाषा में आप तक पहुँचाना है।</p>
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-3 space-y-1.5">
-              <div class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">👤 वेबसाइट संस्थापक एवं संपादक (Founder & Editor)</div>
-              <p class="text-sm font-bold text-slate-900">Karan Singh Rajput (करण सिंह राजपूत)</p>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-3 space-y-2">
+              <div class="flex items-center gap-3">
+                <img src="/assets/founder.webp" alt="Karan Singh Rajput - Founder of Sarkari Setu" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-md" loading="lazy" />
+                <div>
+                  <div class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">👤 वेबसाइट संस्थापक एवं संपादक (Founder & Editor)</div>
+                  <p class="text-sm font-bold text-slate-900 mt-1">Karan Singh Rajput (करण सिंह राजपूत)</p>
+                </div>
+              </div>
               <p class="text-xs text-slate-700">निवासी: बिहार, भारत (Bihar, India)</p>
               <p class="text-xs text-slate-700 leading-relaxed">इस पोर्टल की स्थापना <strong>Karan Singh Rajput</strong> द्वारा की गई है, ताकि बिहार और देश के ग्रामीण व शहरी क्षेत्रों के छात्रों और नागरिकों को बिना किसी भ्रम के सही सरकारी योजनाओं और ऑनलाइन आवेदन प्रक्रिया की सीधी जानकारी मिल सके।</p>
             </div>
