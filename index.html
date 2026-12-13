@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261213" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261214b" />
   <meta name="google-site-verification" content="mqq4N3o6zjIRDyFk3xdXLQvgQ2cXwkti9lrcHhQh-jk" />
   <meta name="author" content="Karan Singh Rajput" />
   <meta name="description" content="सरकारी सेतु (Sarkari Setu) - Founder: Karan Singh Rajput। बिहार व भारत की सभी सरकारी योजनाओं, ऑनलाइन फॉर्म, एडमिट कार्ड, रिजल्ट और छात्रवृत्ति की सबसे तेज़ हिंदी अपडेट वेबसाइट।" />
@@ -210,6 +210,43 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+  
+    /* Device-width responsive layout: also works if Android Chrome has "Desktop site" enabled. */
+    @media screen and (max-device-width: 767px) {
+      html, body { width:100% !important; max-width:100% !important; overflow-x:hidden !important; }
+      body { font-size:15px !important; }
+      header > .max-w-7xl { display:flex !important; flex-direction:row !important; align-items:center !important; gap:8px !important; padding:10px 12px !important; }
+      header > .max-w-7xl > div:first-child { width:100% !important; min-width:0 !important; }
+      header > .max-w-7xl > div:first-child > div:first-child { gap:9px !important; min-width:0 !important; }
+      header > .max-w-7xl img { width:54px !important; height:54px !important; flex:0 0 54px !important; }
+      header h1 { font-size:clamp(19px,5vw,25px) !important; white-space:nowrap !important; }
+      header p { font-size:10px !important; line-height:1.35 !important; max-width:240px !important; }
+      #search-wrapper { display:none !important; }
+      #category-nav { min-width:max-content !important; }
+      #category-nav button { font-size:12px !important; padding:8px 11px !important; white-space:nowrap !important; }
+      #quick-boxes-section { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+      #quick-boxes-section button { min-height:68px !important; padding:12px !important; }
+      #featured-section { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+      #featured-section article { min-width:0 !important; }
+      #featured-section article h3 { font-size:13px !important; line-height:1.4 !important; }
+      #featured-section article p { font-size:11px !important; line-height:1.5 !important; }
+      #home-view > .grid, #home-view .grid.grid-cols-1.lg\\:grid-cols-12 { grid-template-columns:minmax(0,1fr) !important; }
+      #articles-grid { grid-template-columns:minmax(0,1fr) !important; gap:12px !important; }
+      #articles-grid article { min-width:0 !important; }
+      #articles-grid article h3 { font-size:15px !important; }
+      #articles-grid article p { font-size:13px !important; }
+      main.max-w-7xl { width:100% !important; max-width:100% !important; padding:14px 12px !important; }
+      #ad-slot-top { min-height:120px !important; }
+      footer .max-w-7xl, #site-footer .max-w-7xl { grid-template-columns:minmax(0,1fr) !important; }
+      #legal-modal-body img[src*="founder.webp"] { display:block !important; width:104px !important; height:128px !important; min-width:104px !important; object-fit:cover !important; object-position:center 20% !important; border-radius:12px !important; background:#fff !important; }
+      img[src*="founder.webp"] { opacity:1 !important; visibility:visible !important; }
+    }
+    @media screen and (max-width: 767px) {
+      #quick-boxes-section { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #featured-section { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #articles-grid { grid-template-columns:minmax(0,1fr); }
+    }
+
   </style>
   <script>
     // Remove any previously installed service worker on this origin.
@@ -500,7 +537,7 @@
 
             <div class="mt-4 pb-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <img src="/assets/founder.webp?v=20261214" alt="Karan Singh Rajput - Founder" class="w-10 h-10 rounded-full object-cover object-top border-2 border-blue-200 shadow-sm" width="40" height="40" loading="lazy" />
+                <img src="/assets/founder.webp?v=20261214b" alt="Karan Singh Rajput - Founder" class="w-10 h-10 rounded-full object-cover object-top border-2 border-blue-200 shadow-sm" width="40" height="40" loading="eager" decoding="async" />
                 <div>
                   <div class="text-xs sm:text-sm font-bold text-slate-800">Karan Singh Rajput • Founder, सरकारी सेतु</div>
                   <div class="text-[11px] text-slate-500">Verified Information Desk • Bihar, India</div>
@@ -609,7 +646,7 @@
       <div class="lg:col-span-1">
         <h4 class="text-base font-extrabold text-amber-400 mb-3">Our Founder</h4>
         <div class="flex items-center gap-3">
-          <img src="/assets/founder.webp?v=20261214" alt="Karan Singh Rajput - Founder" class="w-20 h-24 rounded-xl object-cover object-top border-2 border-white/80 shadow-lg bg-white" width="80" height="96" loading="lazy" />
+          <img src="/assets/founder.webp?v=20261214b" alt="Karan Singh Rajput - Founder" class="w-20 h-24 rounded-xl object-cover object-top border-2 border-white/80 shadow-lg bg-white" width="80" height="96" loading="eager" decoding="async" />
           <div class="min-w-0">
             <div class="font-extrabold text-white leading-snug">Karan Singh Rajput</div>
             <div class="text-xs text-slate-300 mt-1">Founder &amp; Editor</div>
@@ -2712,7 +2749,7 @@
             <p>हमारा उद्देश्य केंद्र एवं राज्य सरकार (विशेष रूप से बिहार) की सभी नई सरकारी योजनाओं, ऑनलाइन फॉर्म, स्कॉलरशिप, एडमिट कार्ड, रिजल्ट और डिजिटल दस्तावेज़ (जैसे जाति, आय, निवास, पैन कार्ड, आयुष्मान कार्ड) से जुड़ी जानकारी को सरल और सटीक हिंदी भाषा में आप तक पहुँचाना है।</p>
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-3 space-y-2">
               <div class="flex items-center gap-3">
-                <img src="/assets/founder.webp?v=20261214" alt="Karan Singh Rajput - Founder of Sarkari Setu" class="w-24 h-28 rounded-xl object-cover object-top border-4 border-white shadow-md bg-white" width="96" height="112" loading="lazy" />
+                <img src="/assets/founder.webp?v=20261214b" alt="Karan Singh Rajput - Founder of Sarkari Setu" class="w-24 h-28 rounded-xl object-cover object-top border-4 border-white shadow-md bg-white" width="96" height="112" loading="eager" decoding="async" />
                 <div>
                   <div class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">👤 वेबसाइट संस्थापक एवं संपादक (Founder & Editor)</div>
                   <p class="text-base font-extrabold text-slate-900 mt-1">Karan Singh Rajput (करण सिंह राजपूत)</p>
