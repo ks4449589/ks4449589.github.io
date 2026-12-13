@@ -247,6 +247,37 @@
       #articles-grid { grid-template-columns:minmax(0,1fr); }
     }
 
+  
+    /* Reference-style hero banner */
+    #sarkari-hero { width:100%; background:linear-gradient(105deg,#fff7e9 0%,#fff 48%,#edf7f1 100%); border-bottom:1px solid #dbe3ef; overflow:hidden; }
+    #sarkari-hero .hero-inner { max-width:1280px; min-height:190px; margin:auto; padding:22px 28px; display:grid; grid-template-columns:170px minmax(0,1fr) 235px; align-items:center; gap:24px; position:relative; }
+    #sarkari-hero .hero-inner:before { content:""; position:absolute; inset:0 auto 0 0; width:9px; background:linear-gradient(#f28a16 0 33%,#fff 33% 66%,#15934d 66%); }
+    #sarkari-hero .hero-emblem { width:142px; height:142px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(circle,#fff 54%,#e7eefb 55% 62%,#fff 63%); border:5px solid #f28a16; box-shadow:0 5px 16px #0f2b5420; color:#12336c; font-weight:900; }
+    #sarkari-hero .hero-emblem span { font-size:34px; line-height:1.2; }
+    #sarkari-hero .hero-emblem small { font-size:10px; color:#13864b; }
+    #sarkari-hero .hero-copy h2 { color:#102c66; font-weight:900; font-size:clamp(24px,3vw,38px); line-height:1.35; text-align:center; }
+    #sarkari-hero .hero-copy h2:after { content:""; display:block; height:5px; width:65%; margin:10px auto 0; border-radius:9px; background:linear-gradient(90deg,#f28a16,#fff,#15934d); }
+    #sarkari-hero .hero-copy p { margin:10px auto 0; display:block; width:max-content; max-width:100%; background:#102c66; color:#fff; border-radius:30px; padding:6px 22px; font-weight:800; font-size:17px; }
+    #sarkari-hero .hero-points { display:grid; gap:10px; color:#10233e; font-weight:800; font-size:15px; }
+    @media screen and (max-device-width: 767px) {
+      #sarkari-hero .hero-inner { min-height:130px !important; padding:14px 12px 14px 18px !important; display:block !important; }
+      #sarkari-hero .hero-emblem, #sarkari-hero .hero-points { display:none !important; }
+      #sarkari-hero .hero-copy h2 { font-size:clamp(18px,4.8vw,25px) !important; line-height:1.35 !important; text-align:center !important; }
+      #sarkari-hero .hero-copy h2:after { height:3px !important; margin-top:7px !important; }
+      #sarkari-hero .hero-copy p { display:block !important; width:max-content !important; max-width:100% !important; margin:8px auto 0 !important; font-size:12px !important; padding:5px 12px !important; text-align:center !important; }
+      #home-view > div.grid { grid-template-columns:minmax(0,1fr) !important; }
+      .bg-blue-950 > .max-w-7xl { flex-wrap:wrap !important; gap:4px !important; align-items:center !important; }
+      .bg-blue-950 > .max-w-7xl > div:first-child { max-width:55% !important; }
+      .bg-blue-950 > .max-w-7xl > div:last-child { gap:8px !important; font-size:10px !important; }
+    }
+    @media screen and (max-width: 767px) {
+      #sarkari-hero .hero-inner { min-height:130px; padding:14px 12px 14px 18px; display:block; }
+      #sarkari-hero .hero-emblem, #sarkari-hero .hero-points { display:none; }
+      #sarkari-hero .hero-copy h2 { font-size:clamp(18px,4.8vw,25px); line-height:1.35; }
+      #sarkari-hero .hero-copy p { display:block; width:max-content; max-width:100%; margin:8px auto 0; font-size:12px; padding:5px 12px; }
+      #home-view > div.grid { grid-template-columns:minmax(0,1fr); }
+    }
+
   </style>
   <script>
     // Remove any previously installed service worker on this origin.
@@ -360,6 +391,18 @@
       </div>
     </nav>
   </header>
+
+  <!-- Sarkari Setu Hero Banner -->
+  <section id="sarkari-hero" aria-label="Sarkari Setu introduction">
+    <div class="hero-inner">
+      <div class="hero-emblem" aria-hidden="true"><span>सेतु</span><small>सरकारी जानकारी</small></div>
+      <div class="hero-copy">
+        <h2>सभी सरकारी योजनाओं, नौकरियों और महत्वपूर्ण जानकारी अब एक ही वेबसाइट पर!</h2>
+        <p>Sarkari Setu — आपके और सरकार के बीच सेतु</p>
+      </div>
+      <div class="hero-points"><span>✓ सही जानकारी</span><span>✓ ताज़ा अपडेट</span><span>✓ आसान भाषा में</span><span>✓ भरोसेमंद जानकारी</span></div>
+    </div>
+  </section>
 
   <!-- Breaking News Ticker Bar -->
   <div class="bg-white border-b border-slate-200 shadow-xs">
