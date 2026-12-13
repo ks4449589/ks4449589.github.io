@@ -56,6 +56,10 @@
       animation-play-state: paused;
     }
 
+    #art-content-editor:empty:before { content: attr(data-placeholder); color: #94a3b8; pointer-events: none; }
+    #art-content-editor { overflow-wrap: anywhere; }
+    #art-content-editor:focus { outline: 2px solid #2563eb; outline-offset: -2px; }
+
     /* Rich Article Body Formatting */
     .article-content h2 {
       font-size: 1.35rem;
@@ -719,48 +723,26 @@
 
         <!-- A4 Size Writing Sheet + MS Word Style Toolbar -->
         <div class="border-2 border-slate-300 rounded-xl overflow-hidden bg-slate-100">
-          <!-- MS Word Style Ribbon Toolbar -->
-          <div class="bg-slate-900 text-white px-3 py-2.5 space-y-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-extrabold text-amber-300 mr-1">📝 MS Word Tools:</span>
-              <button type="button" onclick="wrapWithTag('highlight')" class="bg-yellow-300 text-slate-950 hover:bg-yellow-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी भी लाइन या शब्द को पीले रंग से हाईलाइट करें">
-                🖍️ Highlight
-              </button>
-              <button type="button" onclick="wrapWithTag('red-bold')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="लाल रंग में ज़रूरी शब्द लिखें">
-                🔴 Red Text
-              </button>
-              <button type="button" onclick="wrapWithTag('strong')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-extrabold px-2.5 py-1 rounded">
-                B Bold
-              </button>
-              <button type="button" onclick="wrapWithTag('h2')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
-                H2 Heading
-              </button>
-              <button type="button" onclick="wrapWithTag('ul')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1 rounded">
-                • Bullet List
-              </button>
+          <!-- Simple rich-text toolbar: write and paste like Word, no HTML coding -->
+          <div class="bg-slate-900 text-white px-3 py-3 space-y-2">
+            <div class="text-xs font-extrabold text-amber-300">📝 आसान Article Editor — टेक्स्ट लिखें या ChatGPT से सीधे Paste करें</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="formatRichText('bold')" class="bg-slate-700 px-3 py-2 rounded text-sm font-extrabold">B Bold</button>
+              <button type="button" onclick="formatRichText('italic')" class="bg-slate-700 px-3 py-2 rounded text-sm italic">I Italic</button>
+              <button type="button" onclick="formatRichText('underline')" class="bg-slate-700 px-3 py-2 rounded text-sm underline">U</button>
+              <button type="button" onclick="formatRichText('insertUnorderedList')" class="bg-slate-700 px-3 py-2 rounded text-sm">• Bullet</button>
+              <button type="button" onclick="formatRichText('insertOrderedList')" class="bg-slate-700 px-3 py-2 rounded text-sm">1. Number</button>
+              <button type="button" onclick="formatRichText('formatBlock','H2')" class="bg-slate-700 px-3 py-2 rounded text-sm font-bold">H2 Heading</button>
+              <button type="button" onclick="formatRichText('formatBlock','H3')" class="bg-slate-700 px-3 py-2 rounded text-sm font-bold">H3</button>
+              <button type="button" onclick="formatRichText('removeFormat')" class="bg-slate-700 px-3 py-2 rounded text-sm">Clear</button>
             </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-700/80">
-              <span class="text-[11px] font-extrabold text-sky-300 mr-1">📦 Box & 2-Column Table:</span>
-              <button type="button" onclick="wrapWithTag('table-2col')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="2 कॉलम वाली टेबल बनाएं (ऊपर Highlighted हेडिंग + नीचे सादा विवरण)">
-                📊 2-Column Table
-              </button>
-              <button type="button" onclick="wrapWithTag('table-row')" class="bg-indigo-900 hover:bg-indigo-800 border border-indigo-400/40 text-indigo-100 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="टेबल में एक और नई लाइन (Row) जोड़ें">
-                + Table Row
-              </button>
-              <button type="button" onclick="wrapWithTag('word-box')" class="bg-white text-slate-900 hover:bg-slate-200 text-xs font-extrabold px-2.5 py-1 rounded shadow-xs" title="किसी एक शब्द को छोटे बॉक्स में बंद करें">
-                🔲 Word Box
-              </button>
-              <button type="button" onclick="wrapWithTag('box-blue')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="नीला Highlight Box बनाएं">
-                🟦 Blue Box
-              </button>
-              <button type="button" onclick="wrapWithTag('box-yellow')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="पीला Highlight Box बनाएं">
-                🟨 Yellow Box
-              </button>
-              <button type="button" onclick="wrapWithTag('box-green')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded shadow-xs" title="हरा Highlight Box बनाएं">
-                🟩 Green Box
-              </button>
+            <div class="flex flex-wrap gap-1.5 border-t border-slate-700 pt-2">
+              <button type="button" onclick="insertRichBox('box-yellow')" class="bg-amber-400 text-slate-950 px-3 py-2 rounded text-xs font-bold">⚠️ Important Notice</button>
+              <button type="button" onclick="insertRichBox('box-blue')" class="bg-blue-600 px-3 py-2 rounded text-xs font-bold">🟦 Info Box</button>
+              <button type="button" onclick="insertRichBox('box-green')" class="bg-emerald-600 px-3 py-2 rounded text-xs font-bold">✅ Success Box</button>
+              <button type="button" onclick="insertRichTable()" class="bg-indigo-600 px-3 py-2 rounded text-xs font-bold">📊 Insert Table</button>
             </div>
+            <p class="text-[11px] text-slate-300">टिप: ChatGPT से formatted article copy करके नीचे सफेद पेज में Paste करें। Formatting अपने-आप बनी रहेगी।</p>
           </div>
 
           <!-- Internal Link Bar -->
@@ -775,15 +757,10 @@
             </div>
           </div>
 
-          <!-- Large A4 Writing Sheet Textarea -->
+          <!-- Rich editable writing page; hidden textarea keeps the existing cloud/save format compatible -->
           <div id="editor-write-pane" class="p-2 sm:p-5 bg-slate-200/70">
-            <textarea
-              id="art-content"
-              rows="22"
-              required
-              placeholder="यहाँ अपना पूरा लेख लिखें (A4 Sheet Workspace)...&#10;&#10;• किसी भी लाइन को हाईलाइट करने के लिए उसे सिलेक्ट करें और ऊपर '🖍️ Highlight' दबाएं।&#10;• 2 कॉलम में जानकारी लिखने के लिए '📊 2-Column Table' बटन दबाएं।"
-              class="w-full max-w-4xl mx-auto block min-h-[520px] p-4 sm:p-8 rounded-lg border border-slate-300 bg-white shadow-md text-sm sm:text-base font-mono leading-relaxed text-slate-900 focus:ring-2 focus:ring-blue-600 focus:outline-none"
-            ></textarea>
+            <textarea id="art-content" class="hidden" aria-hidden="true"></textarea>
+            <div id="art-content-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="यहाँ article लिखें या ChatGPT से formatted content Paste करें..." class="w-full max-w-4xl mx-auto min-h-[520px] p-4 sm:p-8 rounded-lg border border-slate-300 bg-white shadow-md text-sm sm:text-base leading-relaxed text-slate-900 focus:ring-2 focus:ring-blue-600 focus:outline-none article-content"></div>
           </div>
 
           <!-- Live Preview Pane (Hidden until toggled) -->
@@ -2236,6 +2213,65 @@
       showToast('आर्टिकल का लिंक कॉपी हो गया है! अब कहीं भी शेयर करें।');
     }
 
+    // Rich text editor: formatting is stored as sanitized HTML in the existing article content field.
+    function syncRichEditorToField() {
+      const editor = document.getElementById('art-content-editor');
+      const field = document.getElementById('art-content');
+      if (editor && field) field.value = sanitizeArticleHTML(editor.innerHTML).trim();
+      return field ? field.value : '';
+    }
+
+    function formatRichText(command, value = null) {
+      const editor = document.getElementById('art-content-editor');
+      if (!editor) return;
+      editor.focus();
+      document.execCommand(command, false, value);
+      syncRichEditorToField();
+    }
+
+    function insertRichHTML(html) {
+      const editor = document.getElementById('art-content-editor');
+      if (!editor) return;
+      editor.focus();
+      document.execCommand('insertHTML', false, html);
+      syncRichEditorToField();
+    }
+
+    function insertRichBox(className) {
+      const labels = {
+        'box-yellow': '⚠️ महत्वपूर्ण सूचना: यहाँ जरूरी जानकारी लिखें।',
+        'box-blue': 'ℹ️ जानकारी: यहाँ विवरण लिखें।',
+        'box-green': '✅ सफलतापूर्वक: यहाँ जरूरी अपडेट लिखें।'
+      };
+      if (!Object.prototype.hasOwnProperty.call(labels, className)) return;
+      insertRichHTML('<div class="'+className+'"><strong>'+labels[className]+'</strong></div><p><br></p>');
+    }
+
+    function insertRichTable() {
+      insertRichHTML('<table class="sarkari-table"><thead><tr><th>विवरण</th><th>जानकारी</th></tr></thead><tbody><tr><td>यहाँ विषय लिखें</td><td>यहाँ जानकारी लिखें</td></tr><tr><td>अंतिम तिथि</td><td>यहाँ तारीख लिखें</td></tr></tbody></table><p><br></p>');
+    }
+
+    function initializeRichEditor(html = '') {
+      const editor = document.getElementById('art-content-editor');
+      if (!editor) return;
+      editor.innerHTML = sanitizeArticleHTML(html || '');
+      syncRichEditorToField();
+      if (!editor.dataset.bound) {
+        editor.addEventListener('input', syncRichEditorToField);
+        editor.addEventListener('paste', (event) => {
+          event.preventDefault();
+          const clipboard = event.clipboardData;
+          const pastedHTML = clipboard && clipboard.getData('text/html');
+          const pastedText = clipboard && clipboard.getData('text/plain');
+          let safeHTML = '';
+          if (pastedHTML) safeHTML = sanitizeArticleHTML(pastedHTML);
+          else if (pastedText) safeHTML = pastedText.split(/\\r?\\n/).map(line => '<p>'+escapeHTML(line)+'</p>').join('');
+          insertRichHTML(safeHTML);
+        });
+        editor.dataset.bound = '1';
+      }
+    }
+
     // ==================== A4 ARTICLE EDITOR & MS WORD FORMATTING TOOLS ====================
     let isPreviewActive = false;
 
@@ -2270,7 +2306,7 @@
         document.getElementById('art-category').value = art.category;
         document.getElementById('art-image').value = art.image.startsWith('data:image/svg') ? '' : art.image;
         document.getElementById('art-summary').value = art.summary;
-        document.getElementById('art-content').value = art.content.trim();
+        initializeRichEditor(art.content.trim());
         document.getElementById('art-featured').checked = !!art.featured;
 
         if (art.links && art.links.length > 0) {
@@ -2279,7 +2315,8 @@
           addLinkRowInput();
         }
       } else {
-        document.getElementById('editor-modal-title').textContent = '✍️ A4 Article Editor Sheet (New Post)';
+        document.getElementById('editor-modal-title').textContent = '✍️ आसान Article Editor (New Post)';
+        initializeRichEditor('');
         addLinkRowInput('Online Apply Link', 'Click Here', 'https://');
       }
 
@@ -2346,7 +2383,7 @@
 
       isPreviewActive = !isPreviewActive;
       if (isPreviewActive) {
-        const raw = document.getElementById('art-content').value;
+        const raw = syncRichEditorToField();
         document.getElementById('editor-preview-content').innerHTML = formatArticleContent(raw);
         writePane.classList.add('hidden');
         previewPane.classList.remove('hidden');
@@ -2368,16 +2405,9 @@
       }
 
       if (isPreviewActive) toggleEditorPreview();
-      const textarea = document.getElementById('art-content');
-      const linkSnippet = `\n<p>👉 इसे भी पढ़ें: <a class="internal-article-link" data-article-id="${targetArt.id}">${escapeHTML(targetArt.title)}</a></p>\n`;
-
-      const startPos = textarea.selectionStart;
-      const endPos = textarea.selectionEnd;
-      const currentText = textarea.value;
-
-      textarea.value = currentText.substring(0, startPos) + linkSnippet + currentText.substring(endPos);
-      textarea.focus();
-      showToast('आर्टिकल लिंक बीच में जोड़ दिया गया है!');
+      const linkSnippet = `<p>👉 इसे भी पढ़ें: <a class="internal-article-link" href="#article/${targetArt.id}" data-article-id="${targetArt.id}">${escapeHTML(targetArt.title)}</a></p>`;
+      insertRichHTML(linkSnippet);
+      showToast('आर्टिकल लिंक जोड़ दिया गया है!');
     }
 
     function addLinkRowInput(label = '', text = 'Click Here', url = '') {
@@ -2438,7 +2468,7 @@
       const category = document.getElementById('art-category').value;
       const customImage = document.getElementById('art-image').value.trim();
       const summary = document.getElementById('art-summary').value.trim();
-      const content = document.getElementById('art-content').value.trim();
+      const content = syncRichEditorToField().trim();
       const featured = document.getElementById('art-featured').checked;
 
       if (!title || title.length > 300 || !content || content.length > 500000) {
