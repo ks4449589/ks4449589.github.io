@@ -625,41 +625,23 @@
     </div>
   </footer>
 
-  <!-- Article Share Options Modal -->
-  <div id="share-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4" onclick="if(event.target===this) closeShareModal()">
-    <div class="w-full max-w-sm rounded-2xl bg-white shadow-2xl overflow-hidden border border-slate-200">
-      <div class="bg-blue-950 text-white px-5 py-4 flex items-center justify-between">
-        <div>
-          <h3 class="font-extrabold text-base">📤 आर्टिकल शेयर करें</h3>
-          <p class="text-xs text-blue-200 mt-0.5">अपना पसंदीदा ऐप चुनें</p>
-        </div>
-        <button type="button" onclick="closeShareModal()" class="text-white/80 hover:text-white text-xl font-bold px-2" aria-label="Close">✕</button>
-      </div>
-      <div class="p-4 grid grid-cols-3 gap-3 text-center">
-        <button type="button" onclick="shareVia('whatsapp')" class="rounded-xl border border-emerald-100 bg-emerald-50 p-3 hover:bg-emerald-100">
-          <span class="block text-2xl">🟢</span><span class="block text-xs font-bold mt-1 text-slate-800">WhatsApp</span>
-        </button>
-        <button type="button" onclick="shareVia('facebook')" class="rounded-xl border border-blue-100 bg-blue-50 p-3 hover:bg-blue-100">
-          <span class="block text-2xl">🔵</span><span class="block text-xs font-bold mt-1 text-slate-800">Facebook</span>
-        </button>
-        <button type="button" onclick="shareVia('telegram')" class="rounded-xl border border-sky-100 bg-sky-50 p-3 hover:bg-sky-100">
-          <span class="block text-2xl">✈️</span><span class="block text-xs font-bold mt-1 text-slate-800">Telegram</span>
-        </button>
-        <button type="button" onclick="shareVia('x')" class="rounded-xl border border-slate-200 bg-slate-50 p-3 hover:bg-slate-100">
-          <span class="block text-2xl font-extrabold">𝕏</span><span class="block text-xs font-bold mt-1 text-slate-800">X / Twitter</span>
-        </button>
-        <button type="button" onclick="shareVia('instagram')" class="rounded-xl border border-pink-100 bg-pink-50 p-3 hover:bg-pink-100">
-          <span class="block text-2xl">📸</span><span class="block text-xs font-bold mt-1 text-slate-800">Instagram / Apps</span>
-        </button>
-        <button type="button" onclick="shareVia('email')" class="rounded-xl border border-amber-100 bg-amber-50 p-3 hover:bg-amber-100">
-          <span class="block text-2xl">✉️</span><span class="block text-xs font-bold mt-1 text-slate-800">Email</span>
-        </button>
-      </div>
-      <div class="px-4 pb-4">
-        <button type="button" onclick="copyArticleShareLink()" class="w-full rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm py-3">🔗 केवल लिंक कॉपी करें</button>
-        <p class="text-[11px] text-slate-500 text-center mt-2">Instagram सहित अन्य उपलब्ध ऐप देखने के लिए “Instagram / Apps” चुनें।</p>
-      </div>
-    </div>
+  <!-- Article Share Bottom Sheet -->
+  <div id="share-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm items-end sm:items-center justify-center" onclick="if(event.target===this) closeShareModal()">
+    <section class="w-full max-w-xl rounded-t-3xl sm:rounded-2xl bg-[#f7f7fb] shadow-2xl overflow-hidden border border-slate-200" role="dialog" aria-modal="true" aria-labelledby="share-sheet-title">
+      <div class="flex justify-center pt-2 sm:hidden"><span class="w-10 h-1.5 rounded-full bg-slate-300"></span></div>
+      <div class="px-5 pt-4 pb-3 flex items-center justify-between"><div><h3 id="share-sheet-title" class="font-extrabold text-lg text-slate-900">आर्टिकल शेयर करें</h3><p class="text-xs text-slate-500 mt-0.5">अपने दोस्तों के साथ जानकारी साझा करें</p></div><button type="button" onclick="closeShareModal()" class="w-9 h-9 rounded-full bg-slate-200 text-slate-700 text-xl font-bold" aria-label="Close">×</button></div>
+      <div class="mx-4 mb-3 rounded-2xl bg-white border border-slate-200 p-3 flex gap-3 items-center"><div class="w-12 h-12 shrink-0 rounded-xl bg-blue-950 text-white flex items-center justify-center text-2xl">📄</div><div class="min-w-0"><div id="share-preview-title" class="font-bold text-sm text-slate-900 line-clamp-2">सरकारी सेतु आर्टिकल</div><div class="text-xs text-slate-500 mt-1">ks4449589.github.io</div></div></div>
+      <div class="px-4 pb-2"><p class="font-bold text-sm text-slate-900 mb-3">Share to</p><div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
+        <button type="button" onclick="shareVia('whatsapp')" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-[#20b66b] text-white flex items-center justify-center text-2xl">◉</span><span class="text-xs font-semibold text-slate-800">WhatsApp</span></button>
+        <button type="button" onclick="shareVia('facebook')" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-[#1877f2] text-white flex items-center justify-center text-3xl font-black">f</span><span class="text-xs font-semibold text-slate-800">Facebook</span></button>
+        <button type="button" onclick="shareVia('telegram')" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-[#229ed9] text-white flex items-center justify-center text-2xl">➤</span><span class="text-xs font-semibold text-slate-800">Telegram</span></button>
+        <button type="button" onclick="shareVia('instagram')" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center text-2xl">◎</span><span class="text-xs font-semibold text-slate-800">Instagram</span></button>
+        <button type="button" onclick="shareVia('messenger')" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-[#0866ff] text-white flex items-center justify-center text-2xl">ϟ</span><span class="text-xs font-semibold text-slate-800">Messenger</span></button>
+        <button type="button" onclick="shareVia('x')" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-black text-white flex items-center justify-center text-2xl font-bold">𝕏</span><span class="text-xs font-semibold text-slate-800">X</span></button>
+        <button type="button" onclick="copyArticleShareLink()" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-white border border-slate-200 text-slate-800 flex items-center justify-center text-2xl">🔗</span><span class="text-xs font-semibold text-slate-800">Copy link</span></button>
+        <button type="button" onclick="shareVia('more')" class="flex flex-col items-center gap-1.5"><span class="w-14 h-14 rounded-full bg-white border border-slate-200 text-slate-800 flex items-center justify-center text-2xl">＋</span><span class="text-xs font-semibold text-slate-800">More apps</span></button>
+      </div></div><div class="px-4 pt-3 pb-6 sm:pb-4"><button type="button" onclick="shareVia('more')" class="w-full rounded-full bg-blue-700 text-white font-bold py-3">अन्य ऐप से शेयर करें</button></div>
+    </section>
   </div>
 
   <!-- ==================== MODALS ==================== -->
@@ -2259,6 +2241,8 @@
 
     function getArticleShareData() {
       const title = document.getElementById('reader-title')?.textContent?.trim() || document.title;
+      const preview = document.getElementById('share-preview-title');
+      if (preview) preview.textContent = title;
       const url = window.location.href;
       return { title, url, text: title + ' — सरकारी सेतु पर पढ़ें' };
     }
@@ -2295,7 +2279,7 @@
         x: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url),
         email: 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encoded
       };
-      if (platform === 'more' || platform === 'instagram') {
+      if (platform === 'more' || platform === 'instagram' || platform === 'messenger') {
         if (navigator.share) {
           try {
             await navigator.share({ title, text, url });
