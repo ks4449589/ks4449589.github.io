@@ -609,12 +609,13 @@
         <button onclick="handleAdminTrigger()" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs font-bold px-4 py-2 rounded-xl transition">
           🔐 Owner / Admin Control Panel
         </button>
-        <div class="flex flex-wrap gap-3 mt-4 text-xs text-slate-400">
-          <button onclick="openLegalPage('about')" class="hover:text-white underline">About Us</button>
-          <button onclick="openLegalPage('contact')" class="hover:text-white underline">Contact Us</button>
-          <button onclick="openLegalPage('privacy')" class="hover:text-white underline">Privacy Policy</button>
-          <button onclick="openLegalPage('disclaimer')" class="hover:text-white underline">Disclaimer</button>
-        </div>
+        <nav aria-label="महत्वपूर्ण नीतियाँ और संपर्क" class="flex flex-wrap gap-3 mt-4 text-xs text-slate-400">
+          <a href="/about.html" class="hover:text-white underline">About Us</a>
+          <a href="/contact.html" class="hover:text-white underline">Contact Us</a>
+          <a href="/privacy-policy.html" class="hover:text-white underline">Privacy Policy</a>
+          <a href="/disclaimer.html" class="hover:text-white underline">Disclaimer</a>
+          <a href="/terms.html" class="hover:text-white underline">Terms &amp; Conditions</a>
+        </nav>
       </div>
     </div>
     <div class="border-t border-slate-900 py-3 px-4 text-center text-xs text-slate-500">
