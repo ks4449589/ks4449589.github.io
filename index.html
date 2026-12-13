@@ -454,8 +454,9 @@
       <!-- Top Responsive AdSense / Sponsor Ad Slot -->
       <div id="ad-slot-top" class="bg-white rounded-xl border border-dashed border-slate-300 p-3 text-center">
         <span class="text-[10px] uppercase tracking-widest text-slate-400 block mb-1">Advertisement</span>
-        <div id="ad-code-top" class="min-h-[150px] flex items-center justify-center text-xs text-slate-400 font-medium">
-          <span>📢 Ad Space (Settings से अपना AdSense / Adsterra / Monetag कोड लगाएं)</span>
+        <div id="ad-code-top" class="min-h-[70px] flex items-center justify-center text-xs text-slate-400 font-medium">
+          <div id="container-233505db0adbac7cd966ac6fe08e3840"></div>
+          <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/233505db0adbac7cd966ac6fe08e3840"></script>
         </div>
       </div>
 
@@ -622,7 +623,17 @@
             <div id="ad-slot-article" class="my-6 bg-slate-50 rounded-xl border border-dashed border-slate-300 p-3 text-center">
               <span class="text-[10px] uppercase tracking-widest text-slate-400 block mb-1">Advertisement</span>
               <div id="ad-code-article" class="min-h-[70px] flex items-center justify-center text-xs text-slate-400 font-medium">
-                <span>📢 In-Article AdSense / Sponsor Slot</span>
+                <div id="adsterra-banner-320x50" style="width:320px;max-width:100%;min-height:50px;margin:0 auto;text-align:center"></div>
+                <script>
+                  atOptions = {
+                    'key' : 'c568fb2a1816f27134cfcfa36a460f44',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                  };
+                </script>
+                <script data-cfasync="false" src="https://bicea.org/22/c568fb2a1816f27134cfcfa36a460f44"></script>
               </div>
             </div>
 
@@ -1745,13 +1756,9 @@
       showToast('Ad कोड Cloud में सेव हो गए हैं। सुरक्षा जाँच पूरी होने तक Ads बंद रहेंगे।');
     }
 
-    // Ads are temporarily paused while intrusive popup sources are reviewed.
-    // Saved ad snippets remain stored and are NOT deleted; re-enable only after review.
+    // Adsterra units are embedded directly in the two approved page placements.
+    // Keep this function from clearing the provider's live ad containers.
     function loadSavedAds() {
-      const top = document.getElementById('ad-code-top');
-      const article = document.getElementById('ad-code-article');
-      if (top) top.replaceChildren();
-      if (article) article.replaceChildren();
       return;
     }
 
