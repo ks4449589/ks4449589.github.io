@@ -2253,6 +2253,41 @@
       insertRichHTML('<table class="sarkari-table"><thead><tr><th>विवरण</th><th>जानकारी</th></tr></thead><tbody><tr><td>यहाँ विषय लिखें</td><td>यहाँ जानकारी लिखें</td></tr><tr><td>अंतिम तिथि</td><td>यहाँ तारीख लिखें</td></tr></tbody></table><p><br></p>');
     }
 
+    function plainTextArticleHTML(text) {
+      const lines = String(text || '').replace(/\\r/g, '').split('\\n');
+      const inline = (value) => escapeHTML(value)
+        .replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')
+        .replace(/__(.+?)__/g, '<strong>$1</strong>')
+        .replace(/\\*(.+?)\\*/g, '<em>$1</em>');
+      const output = [];
+      let listType = '';
+      const closeList = () => {
+        if (listType) output.push(listType === 'ul' ? '</ul>' : '</ol>');
+        listType = '';
+      };
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) { closeList(); continue; }
+        const heading = line.match(/^(#{1,3})\\s+(.+)$/);
+        const bullet = line.match(/^[-•*]\\s+(.+)$/);
+        const numbered = line.match(/^\\d+[.)]\\s+(.+)$/);
+        if (heading) {
+          closeList();
+          const level = Math.min(3, heading[1].length + 1);
+          output.push('<h'+level+'>'+inline(heading[2])+'</h'+level+'>');
+        } else if (bullet || numbered) {
+          const type = bullet ? 'ul' : 'ol';
+          if (listType !== type) { closeList(); output.push('<'+type+'>'); listType = type; }
+          output.push('<li>'+inline((bullet || numbered)[1])+'</li>');
+        } else {
+          closeList();
+          output.push('<p>'+inline(line)+'</p>');
+        }
+      }
+      closeList();
+      return output.join('');
+    }
+
     function initializeRichEditor(html = '') {
       const editor = document.getElementById('art-content-editor');
       if (!editor) return;
@@ -2267,7 +2302,7 @@
           const pastedText = clipboard && clipboard.getData('text/plain');
           let safeHTML = '';
           if (pastedHTML) safeHTML = sanitizeArticleHTML(pastedHTML);
-          else if (pastedText) safeHTML = pastedText.split(/\\r?\\n/).map(line => '<p>'+escapeHTML(line)+'</p>').join('');
+          else if (pastedText) safeHTML = plainTextArticleHTML(pastedText);
           insertRichHTML(safeHTML);
         });
         editor.dataset.bound = '1';
